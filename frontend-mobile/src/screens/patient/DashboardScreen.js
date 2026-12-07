@@ -1,289 +1,125 @@
 import { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-
-const RECENT_PREVIEW = 5;
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getMyReadings, getMyLatestReading } from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
+import { useLogout } from '../../hooks/useLogout';
+import { usePatientScan } from '../../context/ScanContext';
 import { computeSevenDayAvg, computeTrend, getWellnessTips } from '../../utils/monitoring';
-import ScreenHeader from '../../components/ScreenHeader';
-import LevelBadge from '../../components/LevelBadge';
-import StatCard from '../../components/StatCard';
-import EmptyState from '../../components/EmptyState';
-import LoadingView from '../../components/LoadingView';
 
+const bands = { Normal: ['Normal band', '#047857', '#ecfdf5'], 'Pre-Diabetic': ['Elevated band', '#b45309', '#fffbeb'], Diabetic: ['High band', '#be123c', '#fff1f2'] };
+function Band({ level }) {
+  const [label, color, backgroundColor] = bands[level] || ['Unavailable', '#64748b', '#f1f5f9'];
+  return <View style={[styles.badge, { backgroundColor }]}><Text style={[styles.badgeText, { color }]}>{label}</Text></View>;
+}
 export default function PatientDashboardScreen() {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { handleLogout, loggingOut } = useLogout();
+  const { revision, open, armed } = usePatientScan();
   const [readings, setReadings] = useState([]);
   const [latest, setLatest] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showAllRecent, setShowAllRecent] = useState(false);
-
   const load = async () => {
     try {
       const [all, last] = await Promise.all([
-        getMyReadings().then((r) => r.data).catch(() => []),
-        getMyLatestReading().then((r) => r.data).catch(() => null),
+        getMyReadings().then(r => r.data).catch(() => []),
+        getMyLatestReading().then(r => r.data).catch(() => null),
       ]);
-      setReadings(all);
-      setLatest(last);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
+      setReadings(all); setLatest(last);
+    } finally { setLoading(false); setRefreshing(false); }
   };
-
-  useEffect(() => { load(); }, []);
-
+  useEffect(() => { load(); }, [revision]);
   const trend = computeTrend(readings);
-  const weekAvg = computeSevenDayAvg(readings);
+  const average = computeSevenDayAvg(readings);
   const tips = latest ? getWellnessTips(latest.diabetes_level, trend.direction) : [];
-  const displayedRecent = showAllRecent ? readings : readings.slice(0, RECENT_PREVIEW);
-  const hasMoreRecent = readings.length > RECENT_PREVIEW;
-
-  if (loading) return <LoadingView color="#1d5fd0" variant="light" />;
-
-  return (
-    <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor="#1d5fd0" />}
-    >
-      <ScreenHeader
-        title={`Good day, ${user?.full_name?.split(' ')[0] || 'there'} 👋`}
-        subtitle="Your personal health monitoring overview"
-        accent="#dceaff"
-        headerStyle={styles.header}
-        titleStyle={styles.headerTitle}
-        subtitleStyle={styles.headerSubtitle}
-        userStyle={styles.headerUser}
-        logoutStyle={styles.headerLogout}
-        logoutTextStyle={styles.headerLogoutText}
-        logoutColor="#fff"
-      />
-
+  const glucose = latest?.estimated_glucose_mg_dl ?? latest?.predicted_bgl;
+  const recent = showAllRecent ? readings : readings.slice(0, 5);
+  const trendLabel = trend.direction === 'up' ? 'Rising' : trend.direction === 'down' ? 'Falling' : readings.length < 2 ? 'No trend yet' : 'Stable';
+  return <View style={styles.screen}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingTop: Math.max(insets.top, 24) + 12 }]}
+      refreshControl={<RefreshControl refreshing={refreshing} tintColor="#0284c7" onRefresh={() => { setRefreshing(true); load(); }} />}>
+      <View style={styles.headingRow}>
+        <View style={{ flex: 1 }}><Text style={styles.greeting}>Good day, {user?.full_name?.split(' ')[0] || 'there'} 👋</Text>
+          <Text style={styles.subtitle}>Your personal health monitoring overview</Text></View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Logout" disabled={loggingOut} onPress={handleLogout} style={styles.logout}><Ionicons name="log-out-outline" size={21} color="#bae6fd" /></TouchableOpacity>
+      </View>
+      {armed && <TouchableOpacity accessibilityRole="button" onPress={open} style={styles.activeScan}><Ionicons name="radio-outline" color="#0284c7" size={18} /><Text style={styles.activeText}>Scan in progress · tap to view</Text></TouchableOpacity>}
       <View style={styles.hero}>
-        <Text style={styles.heroLabel}>Latest reading</Text>
-        {latest ? (
-          <>
-            <View style={styles.monitoringRow}>
-              <View style={styles.statusIcon}><Text style={styles.statusIconText}>•</Text></View>
-              <View style={styles.monitoringCopy}>
-                <Text style={styles.monitoringLabel}>Monitoring status</Text>
-                <LevelBadge level={latest.diabetes_level} small />
-              </View>
-            </View>
-
-            <View style={styles.glucosePanel}>
-              <Text style={styles.glucoseLabel}>Experimental glucose estimate</Text>
-              <Text style={styles.glucoseValue}>
-                {(latest.estimated_glucose_mg_dl ?? latest.predicted_bgl) != null
-                  ? `${latest.estimated_glucose_mg_dl ?? latest.predicted_bgl} mg/dL`
-                  : 'Unavailable'}
-              </Text>
-              {latest.glucose_level && (latest.estimated_glucose_mg_dl ?? latest.predicted_bgl) != null ? (
-                <Text style={styles.glucoseText}>{latest.glucose_level}</Text>
-              ) : null}
-              <Text style={styles.glucoseDisclaimer}>For monitoring only; not a diagnosis.</Text>
-            </View>
-
-            <View style={styles.metricGrid}>
-              <View style={styles.metric}>
-                <View style={[styles.metricIcon, styles.acetoneIcon]}><Text style={styles.acetoneIconText}>◌</Text></View>
-                <View style={styles.metricCopy}>
-                  <Text style={styles.metricLabel}>Acetone-related concentration</Text>
-                  <Text style={styles.metricValue}>{latest.acetone_ppm} ppm</Text>
-                </View>
-              </View>
-              <View style={styles.metric}>
-                <View style={[styles.metricIcon, styles.temperatureIcon]}><Text style={styles.temperatureIconText}>°</Text></View>
-                <View style={styles.metricCopy}>
-                  <Text style={styles.metricLabel}>Temperature</Text>
-                  <Text style={styles.metricValue}>{latest.temperature ?? 'Unavailable'}{latest.temperature != null ? '°C' : ''}</Text>
-                </View>
-              </View>
-              <View style={styles.metric}>
-                <View style={[styles.metricIcon, styles.humidityIcon]}><Text style={styles.humidityIconText}>⌁</Text></View>
-                <View style={styles.metricCopy}>
-                  <Text style={styles.metricLabel}>Humidity</Text>
-                  <Text style={styles.metricValue}>{latest.humidity ?? 'Unavailable'}{latest.humidity != null ? '%' : ''}</Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.dateFooter}>
-              <Text style={styles.dateLabel}>Last checked</Text>
-              <Text style={styles.heroDate}>{new Date(latest.taken_at).toLocaleString()}</Text>
-            </View>
-          </>
-        ) : (
-          <EmptyState message="No readings yet. Ask your provider to run a breath scan." icon="🫁" variant="light" />
-        )}
+        <View style={styles.sectionRow}><Text style={styles.eyebrow}>LATEST READING</Text><Band level={latest?.diabetes_level} /></View>
+        <View style={styles.valueRow}><Text adjustsFontSizeToFit numberOfLines={1} style={styles.glucose}>{glucose ?? '—'}</Text><Text style={styles.unit}>mg/dL</Text></View>
+        <Text style={styles.estimate}>Experimental glucose estimate{latest?.glucose_level && glucose != null ? ` · ${latest.glucose_level}` : ''}</Text>
+        <View style={styles.rule} />
+        <Text style={styles.disclaimer}>For monitoring only; not a diagnosis.{latest ? ` Last checked ${new Date(latest.taken_at).toLocaleString()}` : loading ? ' Loading your results…' : ' No readings yet. Tap the center button to start a scan.'}</Text>
       </View>
-
-      <View style={styles.statsRow}>
-        <StatCard label="7-day avg" value={weekAvg ?? '—'} preset="green" variant="light" />
-        <StatCard label="Total scans" value={readings.length} preset="blue" variant="light" />
+      <View style={styles.grid}>
+        {[['ellipse-outline', latest?.acetone_ppm, 'Acetone ppm', '#0284c7'], ['thermometer-outline', latest?.temperature == null ? null : `${latest.temperature}°C`, 'Temperature', '#d97706'], ['water-outline', latest?.humidity == null ? null : `${latest.humidity}%`, 'Humidity', '#0284c7']].map(([icon, value, label, color]) => <View key={label} style={[styles.metric, { backgroundColor: { 'Acetone ppm': '#eaf5fc', Temperature: '#fff8eb', Humidity: '#edf8f5' }[label] }]}>
+          <Ionicons name={icon} size={23} color={color} /><Text numberOfLines={1} adjustsFontSizeToFit style={styles.metricValue}>{value ?? '—'}</Text><Text style={styles.metricLabel}>{label}</Text>
+        </View>)}
       </View>
-
-      <View style={styles.trendCard}>
-        <Text style={styles.cardLabel}>Trend</Text>
-        <Text style={styles.trendText}>{trend.label}</Text>
+      <View style={styles.grid}>
+        {[['7-day avg', average ?? '—', '#047857'], ['Total scans', readings.length, '#0284c7'], ['Trend', `${trend.direction === 'up' ? '↗ ' : trend.direction === 'down' ? '↘ ' : ''}${trendLabel}`, '#0284c7']].map(([label, value, color]) => <View key={label} style={[styles.stat, { backgroundColor: { '7-day avg': '#eef8f3', 'Total scans': '#edf4fc', Trend: '#eef2f7' }[label] }]}>
+          <Text style={styles.statLabel}>{label}</Text><Text numberOfLines={1} adjustsFontSizeToFit style={[styles.statValue, { color }]}>{value}</Text>
+        </View>)}
       </View>
-
-      {tips.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Wellness suggestions</Text>
-          {tips.map((t) => (
-            <View key={t.title} style={styles.tipCard}>
-              <Text style={styles.tipTitle}>{t.title}</Text>
-              <Text style={styles.tipText}>{t.text}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      {readings.length > 0 && (
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent scans</Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Results')}>
-              <Text style={styles.viewAllLink}>View all</Text>
-            </TouchableOpacity>
-          </View>
-          {displayedRecent.map((r) => (
-            <View key={r.id} style={styles.row}>
-              <View>
-                <Text style={styles.rowPpm}>{r.acetone_ppm} ppm</Text>
-                <Text style={styles.rowDate}>{new Date(r.taken_at).toLocaleDateString()}</Text>
-              </View>
-              <LevelBadge level={r.diabetes_level} small />
-            </View>
-          ))}
-          {hasMoreRecent && (
-            <TouchableOpacity style={styles.seeMoreBtn} onPress={() => setShowAllRecent((v) => !v)}>
-              <Text style={styles.seeMoreText}>
-                {showAllRecent
-                  ? 'Show less'
-                  : `See more (${readings.length - RECENT_PREVIEW} more)`}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      )}
-      <View style={{ height: 116 }} />
+      <Text style={styles.sectionTitle}>Wellness suggestions</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tips}>
+        {(tips.length ? tips : [{ title: 'Your monitoring companion', text: 'Complete a breath scan to see suggestions based on your recorded results.' }]).map(tip => <View key={tip.title} style={styles.tip}><Text style={styles.tipTitle}>{tip.title}</Text><Text style={styles.tipText}>{tip.text}</Text></View>)}
+      </ScrollView>
+      <View style={[styles.sectionRow, { marginTop: 28, marginBottom: 14 }]}><Text style={styles.sectionTitleInline}>Recent scans</Text><TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Results')}><Text style={styles.link}>View all</Text></TouchableOpacity></View>
+      <View style={styles.recent}>
+        {recent.length ? recent.map((reading, index) => <View key={reading.id} style={[styles.reading, index < recent.length - 1 && styles.readingBorder]}>
+          <View style={{ flex: 1 }}><Text style={styles.ppm}>{reading.acetone_ppm} ppm</Text><Text style={styles.date}>{new Date(reading.taken_at).toLocaleDateString()}</Text></View><Band level={reading.diabetes_level} />
+        </View>) : <Text style={styles.empty}>{loading ? 'Loading scans…' : 'Your completed scans will appear here.'}</Text>}
+      </View>
+      {readings.length > 5 && <TouchableOpacity accessibilityRole="button" style={styles.more} onPress={() => setShowAllRecent(value => !value)}><Text style={styles.link}>{showAllRecent ? 'Show less' : `See more (${readings.length - 5} more)`}</Text></TouchableOpacity>}
     </ScrollView>
-  );
+  </View>;
 }
-
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f3f6fb' },
-  header: {
-    backgroundColor: '#1556ad',
-    paddingTop: 56,
-    paddingBottom: 28,
-    borderBottomLeftRadius: 38,
-    borderBottomRightRadius: 22,
-  },
-  headerTitle: { fontSize: 22, color: '#fff' },
-  headerSubtitle: { fontSize: 13, color: 'rgba(255,255,255,0.82)', marginTop: 8 },
-  headerUser: { fontSize: 12, color: '#dceaff', marginTop: 10 },
-  headerLogout: {
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderColor: 'rgba(255,255,255,0.34)',
-    borderRadius: 24,
-    paddingHorizontal: 18,
-    paddingVertical: 11,
-    minWidth: 88,
-    marginTop: 6,
-  },
-  headerLogoutText: { color: '#fff', fontSize: 13 },
-  hero: {
-    marginHorizontal: 16,
-    backgroundColor: '#fff',
-    borderRadius: 28,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: '#e1e9f1',
-    marginTop: 16,
-    marginBottom: 14,
-    shadowColor: '#18334e',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.1,
-    shadowRadius: 15,
-    elevation: 5,
-  },
-  heroLabel: { fontSize: 18, color: '#1e293b', fontWeight: '700' },
-  monitoringRow: { flexDirection: 'row', alignItems: 'center', marginTop: 18 },
-  statusIcon: { width: 44, height: 44, borderRadius: 15, backgroundColor: '#eff4f9', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  statusIconText: { fontSize: 24, lineHeight: 28, color: '#60758a' },
-  monitoringCopy: { flex: 1 },
-  monitoringLabel: { fontSize: 13, color: '#667789', fontWeight: '600', marginBottom: 5 },
-  glucosePanel: { backgroundColor: '#f1f5fb', borderRadius: 20, padding: 18, marginTop: 18 },
-  glucoseLabel: { fontSize: 13, color: '#607184', fontWeight: '600' },
-  glucoseValue: { fontSize: 29, fontWeight: '700', color: '#17283a', marginTop: 8 },
-  glucoseText: { fontSize: 12, color: '#425c76', marginTop: 4 },
-  glucoseDisclaimer: { fontSize: 12, color: '#68798a', marginTop: 8 },
-  metricGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#e5ebf1', paddingBottom: 8, marginTop: 18 },
-  metric: { width: '48%', flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  metricIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginRight: 9 },
-  acetoneIcon: { backgroundColor: '#eef8fb' },
-  temperatureIcon: { backgroundColor: '#fff9e8' },
-  humidityIcon: { backgroundColor: '#eff5fd' },
-  acetoneIconText: { color: '#4c91a5', fontSize: 20 },
-  temperatureIconText: { color: '#a27a23', fontSize: 20, fontWeight: '700' },
-  humidityIconText: { color: '#3376ad', fontSize: 21, fontWeight: '700' },
-  metricCopy: { flex: 1 },
-  metricLabel: { fontSize: 10, color: '#758496', lineHeight: 14 },
-  metricValue: { fontSize: 14, color: '#17283a', fontWeight: '700', marginTop: 3 },
-  dateFooter: { borderTopWidth: 1, borderTopColor: '#e5ebf1', marginTop: 8, paddingTop: 14 },
-  dateLabel: { fontSize: 11, fontWeight: '600', color: '#758496' },
-  heroDate: { fontSize: 12, color: '#526477', marginTop: 6 },
-  statsRow: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, justifyContent: 'space-between' },
-  trendCard: {
-    marginHorizontal: 16,
-    marginTop: 4,
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#e1e9f1',
-  },
-  cardLabel: { fontSize: 12, color: '#697b8e', fontWeight: '600' },
-  trendText: { fontSize: 18, fontWeight: '700', color: '#1d5fd0', marginTop: 6 },
-  section: { paddingHorizontal: 16, marginTop: 20 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#1e293b' },
-  viewAllLink: { color: '#1d5fd0', fontSize: 12, fontWeight: '600' },
-  seeMoreBtn: {
-    marginTop: 8,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderRadius: 12,
-    backgroundColor: '#eef4fc',
-    borderWidth: 1,
-    borderColor: '#dce8f6',
-  },
-  seeMoreText: { color: '#1d5fd0', fontSize: 13, fontWeight: '600' },
-  tipCard: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: '#e1e9f1',
-  },
-  tipTitle: { color: '#1d5fd0', fontWeight: '600', fontSize: 13 },
-  tipText: { color: '#65778a', fontSize: 12, marginTop: 4, lineHeight: 18 },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#edf1f5',
-  },
-  rowPpm: { color: '#1e293b', fontWeight: '600', fontSize: 15 },
-  rowDate: { color: '#738296', fontSize: 11, marginTop: 2 },
+  screen: { flex: 1, backgroundColor: '#eef3f8' },
+  content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 140 },
+  headingRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 26 },
+  greeting: { color: '#1c2637', fontSize: 25, fontWeight: '700', letterSpacing: -0.7 },
+  subtitle: { color: '#64748b', fontSize: 13, lineHeight: 20, marginTop: 6 },
+  logout: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#1c2637' },
+  hero: { backgroundColor: '#e7f3fc', borderRadius: 28, padding: 24, marginBottom: 16 },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  eyebrow: { color: '#0369a1', fontSize: 12, fontWeight: '600', letterSpacing: 1.1 },
+  badge: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
+  badgeText: { fontSize: 11, fontWeight: '600' },
+  valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 23 },
+  glucose: { color: '#0c4a6e', fontSize: 58, fontWeight: '800', letterSpacing: -2, flexShrink: 1 },
+  unit: { color: '#075985', fontSize: 20, fontWeight: '600' },
+  estimate: { color: '#0284c7', fontSize: 14, fontWeight: '600', marginTop: 8, lineHeight: 21 },
+  rule: { height: 1, backgroundColor: '#b8daf1', marginVertical: 18 },
+  disclaimer: { color: '#47647d', fontSize: 12, lineHeight: 20 },
+  grid: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+  metric: { flex: 1, minWidth: 0, borderRadius: 22, paddingHorizontal: 14, paddingTop: 19, paddingBottom: 17, backgroundColor: '#ffffff' },
+  metricValue: { color: '#0f172a', fontSize: 21, fontWeight: '700', marginTop: 20, letterSpacing: -0.6 },
+  metricLabel: { color: '#64748b', fontSize: 11, marginTop: 6 },
+  stat: { flex: 1, minWidth: 0, backgroundColor: '#ffffff', borderRadius: 22, padding: 15, minHeight: 94 },
+  statLabel: { color: '#64748b', fontSize: 11, marginBottom: 11 },
+  statValue: { fontWeight: '700', fontSize: 22 },
+  sectionTitle: { color: '#1c2637', fontSize: 18, fontWeight: '700', marginTop: 20, marginBottom: 15 },
+  sectionTitleInline: { color: '#1c2637', fontSize: 18, fontWeight: '700' },
+  tips: { gap: 12, paddingRight: 20 },
+  tip: { width: 290, borderRadius: 22, backgroundColor: '#f5f9fc', padding: 20 },
+  tipTitle: { color: '#0284c7', fontSize: 15, fontWeight: '700', marginBottom: 8 },
+  tipText: { color: '#64748b', fontSize: 13, lineHeight: 21 },
+  link: { color: '#0284c7', fontSize: 13, fontWeight: '700' },
+  recent: { borderRadius: 26, backgroundColor: '#ffffff', paddingHorizontal: 20 },
+  reading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 19 },
+  readingBorder: { borderBottomWidth: 1, borderBottomColor: '#dbe4ef' },
+  ppm: { color: '#0f172a', fontSize: 17, fontWeight: '700' },
+  date: { color: '#64748b', fontSize: 12, marginTop: 5 },
+  empty: { color: '#64748b', fontSize: 13, lineHeight: 21, paddingVertical: 24 },
+  more: { backgroundColor: '#e0f2fe', marginTop: 12, borderRadius: 18, padding: 18, alignItems: 'center' },
+  activeScan: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: '#e0f2fe', padding: 13, borderRadius: 15, marginBottom: 16 },
+  activeText: { color: '#0369a1', fontSize: 13 },
 });

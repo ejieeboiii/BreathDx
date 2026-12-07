@@ -3,8 +3,10 @@ from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enu
 from sqlalchemy.orm import relationship
 
 from database import Base
+from classifier import GLUCOSE_REVIEW_REQUIRED, classify_glucose_level
 
 from datetime import datetime, timezone
+from typing import Optional
 
 import enum
 
@@ -109,11 +111,18 @@ class Reading(Base):
     raw_sensor_value = Column(Integer, nullable=True)
 
     suggestion = Column(String, nullable=True)
-
     predicted_bgl = Column(Float, nullable=True)  # SVR-estimated blood glucose level
-
+    glucose_level = Column(String, nullable=True)
     taken_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
+    @property
+    def effective_glucose_level(self) -> Optional[str]:
+        # Apply the current chart to legacy readings without rewriting stored results.
+        return classify_glucose_level(self.predicted_bgl)
+
+    @property
+    def glucose_review_required(self) -> bool:
+        return self.effective_glucose_level == GLUCOSE_REVIEW_REQUIRED
 
 
     patient = relationship("Patient", back_populates="readings")

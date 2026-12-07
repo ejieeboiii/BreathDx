@@ -7,11 +7,14 @@ from glucose_inference import GlucoseModelError, estimate_glucose
 from classifier import (
     raw_to_ppm,
     classify_diabetes_level,
+    classify_glucose_level,
     get_level_color,
     get_health_suggestion,
     validate_breath_signal,
     effective_adc,
 )
+from patient_readings import router as patient_readings_router
+from patient_scan import router as patient_scan_router
 import listener_session
 import models, schemas
 import logging
@@ -20,6 +23,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+router.include_router(patient_readings_router)
+router.include_router(patient_scan_router)
 
 
 def build_reading_result(
@@ -38,6 +43,7 @@ def build_reading_result(
         "level_color": color,
         "suggestion": suggestion,
         "predicted_bgl": reading.predicted_bgl,
+        "glucose_level": reading.effective_glucose_level,
     }
 
 
@@ -79,7 +85,7 @@ def _resolve_listener_session() -> dict:
 
     raise HTTPException(
         status_code=400,
-        detail="No active listener. In the web app: Live Scan → select patient → Start Listening.",
+        detail="No active scan. Start a scan in the patient mobile app before using the device.",
     )
 
 
@@ -101,7 +107,8 @@ def start_listener(
     ).first()
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found.")
-    listener_session.arm_listener(current.id, patient.id, patient.full_name)
+    if not listener_session.arm_listener(current.id, patient.id, patient.full_name):
+        raise HTTPException(status_code=409, detail="The device already has an active scan. Finish or stop it before selecting another patient.")
     return {
         "armed": True,
         "patient_id": patient.id,
@@ -112,7 +119,8 @@ def start_listener(
 
 @router.post("/listener/stop", response_model=schemas.ArmedPatientResponse)
 def stop_listener(current=Depends(get_current_medical)):
-    listener_session.disarm_listener(current.id)
+    if not listener_session.disarm_listener(current.id):
+        raise HTTPException(status_code=409, detail="The scan is processing or belongs to another provider.")
     return {"armed": False, "message": "Listener stopped."}
 
 
@@ -122,7 +130,7 @@ def get_armed_patient():
     if not armed:
         return {
             "armed": False,
-            "message": "No listener active. Select a patient and click Start Listening in the web app.",
+            "message": "No scan active. Start a scan in the patient mobile app.",
         }
     return {
         "armed": True,
@@ -189,7 +197,8 @@ async def receive_sensor_data(data: schemas.SensorData, db: Session = Depends(ge
             diabetes_level=level,
             raw_sensor_value=data.raw_sensor_value,
             suggestion=suggestion,
-            predicted_bgl=predicted_bgl
+            predicted_bgl=predicted_bgl,
+            glucose_level=classify_glucose_level(predicted_bgl),
         )
         db.add(reading)
         db.commit()
@@ -213,12 +222,14 @@ async def receive_sensor_data(data: schemas.SensorData, db: Session = Depends(ge
             "suggestion": reading.suggestion,
             "taken_at": schemas.as_utc_datetime(reading.taken_at).isoformat(),
             "predicted_bgl": reading.predicted_bgl,
+            "glucose_level": reading.effective_glucose_level,
         },
         "acetone_ppm": acetone_ppm,
         "diabetes_level": level,
         "level_color": color,
         "suggestion": suggestion,
         "predicted_bgl": predicted_bgl,
+        "glucose_level": reading.effective_glucose_level,
     }
     await socket_manager.broadcast_reading(patient.medical_personnel_id, payload)
     return build_reading_result(
@@ -322,24 +333,6 @@ def get_patient_latest_reading(
     return reading
 
 
-# ─── GET MY READINGS (Patient) ────────────────────────────────────────────────
-@router.get("/my", response_model=List[schemas.ReadingResponse])
-def get_my_readings(db: Session = Depends(get_db), current=Depends(get_current_patient)):
-    readings = db.query(models.Reading).filter(
-        models.Reading.patient_id == current.id
-    ).order_by(models.Reading.taken_at.desc()).all()
-    return readings
-
-# ─── GET MY LATEST READING (Patient) ─────────────────────────────────────────
-@router.get("/my/latest", response_model=schemas.ReadingResponse)
-def get_my_latest(db: Session = Depends(get_db), current=Depends(get_current_patient)):
-    reading = db.query(models.Reading).filter(
-        models.Reading.patient_id == current.id
-    ).order_by(models.Reading.taken_at.desc()).first()
-    if not reading:
-        raise HTTPException(status_code=404, detail="No readings found.")
-    return reading
-
 # ─── DELETE READING (Medical) ─────────────────────────────────────────────────
 @router.delete("/{reading_id}")
 def delete_reading(
@@ -349,6 +342,12 @@ def delete_reading(
 ):
     reading = db.query(models.Reading).filter(models.Reading.id == reading_id).first()
     if not reading:
+        raise HTTPException(status_code=404, detail="Reading not found.")
+    owner = db.query(models.Patient).filter(
+        models.Patient.id == reading.patient_id,
+        models.Patient.medical_personnel_id == current.id,
+    ).first()
+    if not owner:
         raise HTTPException(status_code=404, detail="Reading not found.")
     db.delete(reading)
     db.commit()

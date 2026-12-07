@@ -1,10 +1,9 @@
 import axios from 'axios';
+import { PROVIDER_TOKEN_KEY } from './providerSession';
 
 /** In dev, Vite proxies /readings and /auth to the backend (see vite.config.js). */
 const API_BASE = import.meta.env.VITE_API_BASE_URL
-  || (import.meta.env.DEV
-    ? ''
-    : `${window.location.protocol}//${window.location.hostname}:8001`);
+  || '';
 
 const API = axios.create({
   baseURL: API_BASE,
@@ -13,7 +12,7 @@ const API = axios.create({
 export const API_BASE_URL = API_BASE || window.location.origin;
 
 const getWebSocketBase = () => {
-  if (import.meta.env.DEV) {
+  if (!API_BASE || import.meta.env.DEV) {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     return `${protocol}//${window.location.host}`;
   }
@@ -23,7 +22,7 @@ const getWebSocketBase = () => {
 };
 
 API.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem(PROVIDER_TOKEN_KEY);
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -58,6 +57,9 @@ export const deleteReading = (id) => API.delete(`/readings/${id}`);
 // Readings (patient)
 export const getMyReadings = () => API.get('/readings/my');
 export const getMyLatestReading = () => API.get('/readings/my/latest');
+export const getMyScan = () => API.get('/readings/my/scan');
+export const startMyScan = () => API.post('/readings/my/scan/start');
+export const stopMyScan = () => API.post('/readings/my/scan/stop');
 
 export const getReadingsWebSocketUrl = ({ token, patientId }) => {
   const params = new URLSearchParams();

@@ -1,4 +1,15 @@
 import math
+
+# Each band starts at an inclusive lower bound, including for decimal estimates.
+GLUCOSE_BANDS = (
+    (315, "Danger - High"),
+    (181, "High"),
+    (110, "Borderline"),
+    (70, "Normal"),
+    (0, "Low"),
+)
+GLUCOSE_REVIEW_REQUIRED = "Review required"
+
 from typing import Optional, Tuple
 
 RL_VALUE = 10.0
@@ -61,6 +72,17 @@ def classify_diabetes_level(acetone_ppm: float) -> str:
         return "Pre-Diabetic"
     else:
         return "Diabetic"
+
+def classify_glucose_level(glucose_mg_dl: Optional[float]) -> Optional[str]:
+    """Classify an estimated glucose reading using the project bands."""
+    if glucose_mg_dl is None:
+        return None
+    if math.isfinite(glucose_mg_dl):
+        for minimum, label in GLUCOSE_BANDS:
+            if glucose_mg_dl >= minimum:
+                return label
+    return GLUCOSE_REVIEW_REQUIRED
+
 
 def get_level_color(level: str) -> str:
     return {"Normal": "green", "Pre-Diabetic": "yellow", "Diabetic": "red"}.get(level, "gray")

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, EmailStr, field_validator, AliasChoices, Field
 from datetime import datetime, timezone
 from typing import Optional, List
 from models import DiabetesLevel
@@ -112,6 +112,11 @@ class ReadingResponse(BaseModel):
     taken_at: datetime
     predicted_bgl: Optional[float] = None  # SVR-estimated blood glucose level
 
+    glucose_level: Optional[str] = Field(
+        default=None,
+        validation_alias=AliasChoices("effective_glucose_level", "glucose_level"),
+    )
+
     @field_validator("taken_at")
     @classmethod
     def normalize_taken_at_to_utc(cls, value: datetime) -> datetime:
@@ -128,6 +133,8 @@ class ReadingResult(BaseModel):
     level_color: str
     suggestion: str
     predicted_bgl: Optional[float] = None  # SVR-estimated blood glucose level
+
+    glucose_level: Optional[str] = None
 
 class TrendData(BaseModel):
     date: str

@@ -54,3 +54,7 @@ export const getReadingsWebSocketUrl = async ({ patientId }) => {
   if (patientId) params.set('patient_id', String(patientId));
   return `${toWsBase(getApiBaseUrl())}/readings/ws/medical?${params.toString()}`;
 };
+
+export const getMyScan = () => API.get('/readings/my/scan');
+export const startMyScan = () => API.post('/readings/my/scan/start');
+export const stopMyScan = () => API.post('/readings/my/scan/stop');

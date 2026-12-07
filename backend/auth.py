@@ -1,5 +1,5 @@
 import os
-import secrets
+
 from passlib.context import CryptContext
 from jose import JWTError, jwt
 from datetime import datetime, timedelta
@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 import models
 
-SECRET_KEY = os.getenv("BREATHDX_SECRET_KEY") or secrets.token_urlsafe(32)
+SECRET_KEY = os.getenv("BREATHDX_SECRET_KEY") or "breathdx-secret-key-change-in-production"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24
 

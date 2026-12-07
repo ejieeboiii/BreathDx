@@ -73,7 +73,7 @@ export default function Dashboard() {
                 <p className="text-white/30 text-xs mt-2">{new Date(latest.taken_at).toLocaleString()}</p>
               </>
             ) : (
-              <p className="text-white/30 text-sm mt-4">No readings yet. Ask your provider to record a scan.</p>
+              <p className="text-white/30 text-sm mt-4">No readings yet. Use the mobile app with your device to take a breath scan.</p>
             )}
           </div>
 

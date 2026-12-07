@@ -54,6 +54,9 @@ function hostFromManifest() {
  */
 export function getApiBaseUrl() {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;
+  if (fromEnv === 'same-origin' && Platform.OS === 'web' && typeof window !== 'undefined') {
+    return window.location.origin;
+  }
   if (fromEnv) {
     let val = fromEnv.replace(/\/$/, '');
     // Common mistake: users sometimes write the host like

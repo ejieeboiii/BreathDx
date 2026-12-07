@@ -1,0 +1,82 @@
+[
+  {
+    "acetonePpm": 0.5,
+    "estimatedGlucose": 64.79
+  },
+  {
+    "acetonePpm": 0.8,
+    "estimatedGlucose": 76.96
+  },
+  {
+    "acetonePpm": 1.0,
+    "estimatedGlucose": 85.07
+  },
+  {
+    "acetonePpm": 1.2,
+    "estimatedGlucose": 93.19
+  },
+  {
+    "acetonePpm": 1.5,
+    "estimatedGlucose": 105.36
+  },
+  {
+    "acetonePpm": 1.8,
+    "estimatedGlucose": 117.53
+  },
+  {
+    "acetonePpm": 2.0,
+    "estimatedGlucose": 125.64
+  },
+  {
+    "acetonePpm": 2.3,
+    "estimatedGlucose": 137.81
+  },
+  {
+    "acetonePpm": 2.5,
+    "estimatedGlucose": 145.93
+  },
+  {
+    "acetonePpm": 2.8,
+    "estimatedGlucose": 158.1
+  },
+  {
+    "acetonePpm": 3.0,
+    "estimatedGlucose": 166.21
+  },
+  {
+    "acetonePpm": 3.2,
+    "estimatedGlucose": 174.33
+  },
+  {
+    "acetonePpm": 3.5,
+    "estimatedGlucose": 186.5
+  },
+  {
+    "acetonePpm": 3.8,
+    "estimatedGlucose": 198.67
+  },
+  {
+    "acetonePpm": 4.0,
+    "estimatedGlucose": 206.79
+  },
+  {
+    "acetonePpm": 4.2,
+    "estimatedGlucose": 214.9
+  },
+  {
+    "acetonePpm": 4.5,
+    "estimatedGlucose": 227.07
+  },
+  {
+    "acetonePpm": 4.8,
+    "estimatedGlucose": 239.24
+  },
+  {
+    "acetonePpm": 5.0,
+    "estimatedGlucose": 247.36
+  },
+  {
+    "acetonePpm": 5.5,
+    "estimatedGlucose": 267.64
+  }
+]

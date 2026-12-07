@@ -1,3 +1,4 @@
+import { needsReadingReview, glucoseLabel } from './reportFilters';
 export const LEVEL_LABELS = {
   Normal: 'Normal monitoring band',
   'Pre-Diabetic': 'Elevated monitoring band',
@@ -128,7 +129,13 @@ export function getProviderAlerts(patients, readings) {
       });
     }
 
-    if (latest.diabetes_level !== 'Normal') {
+    if (needsReadingReview(latest)) {
+      alerts.push({
+        patientId: patient.id, patientName: patient.full_name, type: 'glucose',
+        message: `Latest glucose estimate: ${glucoseLabel(latest.glucose_level)}`,
+      });
+    }
+    if (latest.diabetes_level && latest.diabetes_level !== 'Normal') {
       alerts.push({
         patientId: patient.id,
         patientName: patient.full_name,
@@ -138,5 +145,5 @@ export function getProviderAlerts(patients, readings) {
     }
   });
 
-  return alerts.slice(0, 8);
+  return alerts;
 }

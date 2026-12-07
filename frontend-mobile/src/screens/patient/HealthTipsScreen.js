@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { getMyReadings, getMyLatestReading } from '../../utils/api';
 import { computeTrend, getWellnessTips } from '../../utils/monitoring';
-import ScreenHeader from '../../components/ScreenHeader';
+import PatientPageHeader from '../../components/PatientPageHeader';
+import { Ionicons } from '@expo/vector-icons';
 import LoadingView from '../../components/LoadingView';
 
 const GENERAL_TIPS = [
@@ -28,15 +29,16 @@ export default function HealthTipsScreen() {
     }).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <LoadingView color="#1d5fd0" />;
+  if (loading) return <LoadingView color="#0284c7" />;
 
   return (
-    <ScrollView style={styles.container}>
-      <ScreenHeader title="Health Tips" subtitle="Personalized wellness guidance" accent="#dceaff" showLogout={false} />
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <PatientPageHeader title="Health Tips" subtitle="Personalized wellness guidance" icon="bulb-outline" />
 
       <Text style={styles.section}>Recommended for you</Text>
       {personalTips.map((t) => (
-        <View key={t.title} style={styles.card}>
+        <View key={t.title} style={[styles.card, styles.recommended]}>
+          <View style={styles.tipIcon}><Ionicons name="sparkles-outline" size={21} color="#0284c7" /></View>
           <Text style={styles.cardTitle}>{t.title}</Text>
           <Text style={styles.cardText}>{t.text}</Text>
         </View>
@@ -45,7 +47,7 @@ export default function HealthTipsScreen() {
       <Text style={[styles.section, { marginTop: 16 }]}>General wellness</Text>
       {GENERAL_TIPS.map((t) => (
         <View key={t.title} style={styles.card}>
-          <Text style={styles.category}>{t.category}</Text>
+          <View style={styles.categoryRow}><View style={styles.tipIcon}><Ionicons name={t.category === 'Nutrition' ? 'nutrition-outline' : t.category === 'Activity' ? 'walk-outline' : 'water-outline'} size={21} color="#0369a1" /></View><Text style={styles.category}>{t.category}</Text></View>
           <Text style={styles.cardTitle}>{t.title}</Text>
           <Text style={styles.cardText}>{t.text}</Text>
         </View>
@@ -56,18 +58,21 @@ export default function HealthTipsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f3f6fb' },
-  section: { fontSize: 14, fontWeight: '700', color: '#1d5fd0', marginBottom: 10, paddingHorizontal: 16 },
+  container: { flex: 1, backgroundColor: '#eef3f8' },
+  content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 24 },
+  section: { fontSize: 18, fontWeight: '700', color: '#1c2637', marginBottom: 10, paddingHorizontal: 0 },
   card: {
-    marginHorizontal: 16,
-    backgroundColor: '#fff',
+        backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#e1e9f1',
-    borderRadius: 20,
-    padding: 16,
+    borderColor: '#e2eaf2',
+    borderRadius: 26,
+    padding: 20,
     marginBottom: 12,
   },
+  recommended: { backgroundColor: '#f5f9fc' },
+  tipIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: '#e0f2fe', justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
+  categoryRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   category: { fontSize: 10, color: '#5e7da6', textTransform: 'uppercase', fontWeight: '600' },
-  cardTitle: { fontSize: 14, fontWeight: '600', color: '#263b50', marginTop: 4 },
-  cardText: { fontSize: 12, color: '#65778a', marginTop: 6, lineHeight: 18 },
+  cardTitle: { fontSize: 17, fontWeight: '600', color: '#1c2637', marginTop: 4 },
+  cardText: { fontSize: 13, color: '#65778a', marginTop: 6, lineHeight: 21 },
 });

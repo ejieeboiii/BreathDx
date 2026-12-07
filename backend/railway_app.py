@@ -1,0 +1,49 @@
+"""Single-process cloud entry point, serving both browser apps and the API."""
+import hmac
+import os
+from pathlib import Path
+
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
+
+if not os.environ.get("BREATHDX_SECRET_KEY") or len(os.environ["BREATHDX_SECRET_KEY"]) < 32:
+    raise RuntimeError("Set BREATHDX_SECRET_KEY to a random secret of at least 32 characters")
+if not os.environ.get("BREATHDX_DEVICE_TOKEN"):
+    raise RuntimeError("Set BREATHDX_DEVICE_TOKEN for the ESP32 connection")
+
+from main import app
+
+
+class BrowserApp(StaticFiles):
+    async def get_response(self, path, scope):
+        try:
+            return await super().get_response(path, scope)
+        except HTTPException as exc:
+            # Client-side routes need index.html; missing assets must remain 404.
+            if exc.status_code == 404 and "." not in Path(path).name:
+                return await super().get_response("index.html", scope)
+            raise
+
+
+@app.middleware("http")
+async def protect_device_endpoints(request, call_next):
+    if request.url.path == "/" and request.method in {"GET", "HEAD"}:
+        return RedirectResponse("/admin/", status_code=302)
+    if request.url.path.rstrip("/") in {
+        "/readings/sensor", "/readings/listener/armed-patient", "/readings/listener/ping"
+    }:
+        provided = request.headers.get("X-Device-Token", "")
+        if not hmac.compare_digest(provided, os.environ["BREATHDX_DEVICE_TOKEN"]):
+            return JSONResponse({"detail": "Device authentication required"}, status_code=401)
+    return await call_next(request)
+
+
+@app.get("/apps", include_in_schema=False)
+def browser_apps():
+    return RedirectResponse("/admin/")
+
+
+static_root = Path(os.environ.get("BREATHDX_STATIC_ROOT", "/app/static"))
+app.mount("/admin", BrowserApp(directory=static_root / "admin", html=True), name="admin")
+app.mount("/mobile", BrowserApp(directory=static_root / "mobile", html=True), name="mobile")

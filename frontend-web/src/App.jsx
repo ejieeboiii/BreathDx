@@ -9,7 +9,6 @@ import MedicalDashboard from './pages/medical/Dashboard';
 import MedicalPatients from './pages/medical/Patients';
 import MedicalReadings from './pages/medical/Readings';
 import MedicalTrends from './pages/medical/Trends';
-import MedicalLiveScan from './pages/medical/LiveScan';
 
 // Patient Pages
 import PatientDashboard from './pages/patient/Dashboard';
@@ -52,7 +51,7 @@ function PublicRoute({ children }) {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           {/* Public */}
           <Route path="/" element={<PublicRoute><AuthPage /></PublicRoute>} />
@@ -62,7 +61,7 @@ export default function App() {
           <Route path="/medical/patients" element={<MedicalLayout><MedicalPatients /></MedicalLayout>} />
           <Route path="/medical/readings" element={<MedicalLayout><MedicalReadings /></MedicalLayout>} />
           <Route path="/medical/trends" element={<MedicalLayout><MedicalTrends /></MedicalLayout>} />
-          <Route path="/medical/livescan" element={<MedicalLayout><MedicalLiveScan /></MedicalLayout>} />
+          <Route path="/medical/livescan" element={<Navigate to="/medical/dashboard" replace />} />
 
           {/* Patient Routes */}
           <Route path="/patient/dashboard" element={<PatientLayout><PatientDashboard /></PatientLayout>} />

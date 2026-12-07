@@ -1,3 +1,5 @@
+import PatientTabBar from '../components/PatientTabBar';
+import { ScanProvider } from '../context/ScanContext';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -91,20 +93,14 @@ function MedicalTabs() {
 }
 
 function PatientTabs() {
-  const active = '#1d5fd0';
-  return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        ...tabScreenOptions(active),
-        tabBarIcon: ({ color }) => <TabIcon name={route.name} color={color} />,
-      })}
-    >
+  return <ScanProvider>
+    <Tab.Navigator tabBar={props => <PatientTabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tab.Screen name="Dashboard" component={PatientDashboardScreen} />
       <Tab.Screen name="Results" component={MyResultsScreen} />
       <Tab.Screen name="Trend" component={MyTrendScreen} />
       <Tab.Screen name="Tips" component={HealthTipsScreen} />
     </Tab.Navigator>
-  );
+  </ScanProvider>;
 }
 
 export default function AppNavigator() {

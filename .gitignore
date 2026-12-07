@@ -8,3 +8,15 @@ build/
 .env
 *.db
 *.log
+
+# Local-only artifacts
+tmp/
+output/
+mobile-release/
+.breathdx-upload/
+.playwright-cli/
+*.zip
+*.apk
+*.pem
+.env.*
+!.env.example

@@ -4,17 +4,25 @@ import { useAuth } from '../context/AuthContext';
 import { consumeAuthNotice } from '../utils/authNotice';
 
 export default function AuthPage() {
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ fullName: '', email: '', password: '' });
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState(null);
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, register } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     const authNotice = consumeAuthNotice();
     if (authNotice?.message) setNotice(authNotice);
   }, []);
+
+  useEffect(() => {
+    if (notice?.type !== 'success') return;
+    const timer = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -24,7 +32,11 @@ export default function AuthPage() {
     setNotice(null);
     setLoading(true);
     try {
-      await login(form.email, form.password, 'medical');
+      if (isRegistering) {
+        await register(form.fullName, form.email, form.password);
+      } else {
+        await login(form.email, form.password, 'medical');
+      }
       navigate('/medical/dashboard');
     } catch (err) {
       const detail = err.response?.data?.detail;
@@ -39,50 +51,100 @@ export default function AuthPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(59,130,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.03)_1px,transparent_1px)] bg-[size:64px_64px]" />
+  const labelClass = 'block text-xs font-bold uppercase tracking-[0.14em] text-slate-500';
+  const inputClass = 'mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100';
 
-      <div className="relative w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-500/10 border-blue-500/20 border mb-4">
-            <svg className="w-8 h-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
-            </svg>
+  return (
+    <main className="min-h-screen bg-[#eff3f8] text-slate-900 lg:grid lg:grid-cols-[52.5%_47.5%]">
+      <section className="bg-[#f6f8fa] bg-[linear-gradient(#eaf2f8_1px,transparent_1px),linear-gradient(90deg,#eaf2f8_1px,transparent_1px)] bg-[size:64px_64px] px-6 py-8 sm:px-12 lg:px-[8.4%] lg:py-10">
+        <div className="flex items-center gap-3">
+          <img src={`${import.meta.env.BASE_URL}breathdx-icon.svg`} alt="BreathDx logo" className="h-12 w-12 shrink-0 rounded-2xl shadow-lg shadow-sky-500/30" />
+          <div>
+            <p className="text-xl font-bold tracking-tight">BreathDx</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-slate-500">Health Monitoring System</p>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">BreathDx</h1>
-          <p className="text-blue-300/60 text-sm mt-1">Healthcare Provider Sign In</p>
         </div>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 shadow-2xl">
-          <p className="text-white/40 text-xs text-center mb-6">
-            Sign in with your healthcare provider account.
+        <div className="mt-12 lg:mt-[13vh]">
+          <p className="text-sm font-bold uppercase tracking-[0.3em] text-sky-700">Breathe today,</p>
+          <h1 className="mt-4 text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl xl:text-6xl">
+            A <span className="text-sky-700">Healthier</span><br />Tomorrow
+          </h1>
+          <p className="mt-6 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg">
+            Non-invasive diabetes monitoring system using breath analysis for a healthier you.
           </p>
 
-          <form onSubmit={submit} className="space-y-4">
+          <ul className="mt-10 hidden flex-wrap gap-x-8 gap-y-4 sm:flex">
+            {[
+              { title: 'Safe', text: 'Non-invasive', icon: '+', tone: 'bg-sky-100 text-sky-700' },
+              { title: 'Real-time', text: 'Instant results', icon: '○', tone: 'bg-emerald-100 text-emerald-700' },
+              { title: 'Track', text: 'Monitor your trends', icon: '⌃', tone: 'bg-indigo-100 text-indigo-700' },
+            ].map(({ title, text, icon, tone }) => (
+              <li key={title} className="flex items-center gap-3">
+                <span aria-hidden="true" className={`grid h-10 w-10 place-items-center rounded-xl text-lg font-bold ${tone}`}>{icon}</span>
+                <div>
+                  <p className="text-sm font-bold">{title}</p>
+                  <p className="text-xs text-slate-600">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="flex justify-center px-6 py-10 sm:px-12 lg:items-center lg:px-[9%] lg:pb-10 lg:pt-[22vh]">
+        <div className="w-full max-w-[560px] rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/80 sm:p-10">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-sky-700">Healthcare Provider Portal</p>
+          <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+            {isRegistering ? 'Create your account' : 'Sign in to your account'}
+          </h2>
+          <p className="mt-2 text-sm text-slate-600">Access clinic monitoring tools and patient records.</p>
+
+          <div className="mb-7 mt-7 grid grid-cols-2 rounded-2xl bg-[#eef2f7] p-1" aria-label="Account options" role="group">
+            {['Login', 'Register'].map((mode) => {
+              const registerMode = mode === 'Register';
+              const active = isRegistering === registerMode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={loading}
+                  onClick={() => {
+                    if (active) return;
+                    setForm({ fullName: '', email: '', password: '' });
+                    setIsRegistering(registerMode);
+                    setShowPassword(false);
+                    setError('');
+                    setNotice(null);
+                  }}
+                  className={`rounded-xl py-2.5 text-sm font-medium ${active ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/25' : 'text-slate-600 hover:text-slate-900'}`}
+                >
+                  {mode}
+                </button>
+              );
+            })}
+          </div>
+
+          <form key={isRegistering ? 'register' : 'login'} onSubmit={submit} className="space-y-5">
+            {isRegistering && (
+              <div>
+                <label className={labelClass} htmlFor="provider-name">Full name</label>
+                <input id="provider-name" name="fullName" autoComplete="name" value={form.fullName} onChange={handle} required className={inputClass} />
+              </div>
+            )}
             <div>
-              <label className="text-xs font-medium text-blue-300/70 uppercase tracking-wider">Email</label>
-              <input
-                name="email"
-                type="email"
-                placeholder="provider@hospital.com"
-                value={form.email}
-                onChange={handle}
-                required
-                className="mt-1 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/50 text-sm"
-              />
+              <label className={labelClass} htmlFor="provider-email">Email</label>
+              <input id="provider-email" name="email" type="email" autoComplete="email" placeholder="provider@hospital.com" value={form.email} onChange={handle} required className={inputClass} />
             </div>
             <div>
-              <label className="text-xs font-medium text-blue-300/70 uppercase tracking-wider">Password</label>
-              <input
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                value={form.password}
-                onChange={handle}
-                required
-                className="mt-1 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/50 text-sm"
-              />
+              <label className={labelClass} htmlFor="provider-password">Password</label>
+              <div className="relative mt-3">
+                <input id="provider-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={isRegistering ? 'new-password' : 'current-password'} placeholder="********" value={form.password} onChange={handle} required className={`${inputClass} !mt-0 pr-20`} />
+                <button type="button" className="absolute inset-y-0 right-0 px-4 text-xs font-semibold text-slate-500 hover:text-sky-700" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
             </div>
 
             {notice && (
@@ -90,8 +152,8 @@ export default function AuthPage() {
                 role="alert"
                 className={`rounded-xl px-4 py-3 text-sm border ${
                   notice.type === 'success'
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                    : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800'
+                    : 'bg-amber-500/10 border-amber-500/30 text-amber-800'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -99,7 +161,7 @@ export default function AuthPage() {
                   <button
                     type="button"
                     onClick={() => setNotice(null)}
-                    className="text-white/40 hover:text-white shrink-0"
+                    className="text-slate-500 hover:text-slate-900 shrink-0"
                     aria-label="Dismiss"
                   >
                     ×
@@ -109,7 +171,7 @@ export default function AuthPage() {
             )}
 
             {error && (
-              <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-400 text-sm">
+              <div role="alert" className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-700 text-sm">
                 {error}
               </div>
             )}
@@ -117,14 +179,13 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-500 hover:bg-blue-400 shadow-blue-500/20 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-all shadow-lg mt-2"
+              className="w-full rounded-xl bg-sky-600 py-3.5 font-semibold text-white shadow-lg shadow-sky-600/30 transition-colors hover:bg-sky-700 disabled:opacity-50"
             >
-              {loading ? 'Please wait...' : 'Login as Provider'}
+              {loading ? 'Please wait…' : isRegistering ? 'Register as Provider' : 'Login as Provider'}
             </button>
           </form>
-
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

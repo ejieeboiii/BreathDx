@@ -2,6 +2,8 @@ import secrets
 import string
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from typing import List
 from database import get_db
 from auth import get_current_medical, get_current_patient, hash_password
@@ -16,11 +18,27 @@ def add_patient(
     db: Session = Depends(get_db),
     current=Depends(get_current_medical)
 ):
-    if db.query(models.Patient).filter(models.Patient.email == data.email).first():
-        raise HTTPException(status_code=400, detail="Email already registered.")
+    full_name = ' '.join(data.full_name.split())
+    if not full_name:
+        raise HTTPException(status_code=400, detail="Enter the patient's full name.")
+    email = str(data.email).strip()
+    duplicate_email = db.query(models.Patient.id).filter(
+        func.lower(func.trim(models.Patient.email)) == email.lower()
+    ).first()
+    existing_names = db.query(models.Patient.full_name).filter(
+        models.Patient.medical_personnel_id == current.id
+    ).all()
+    duplicate_name = any(' '.join(name.split()).casefold() == full_name.casefold() for (name,) in existing_names)
+    conflicts = []
+    if duplicate_name:
+        conflicts.append('A patient with this full name is already registered in your patient list.')
+    if duplicate_email:
+        conflicts.append('This email is already registered. Use a different email address.')
+    if conflicts:
+        raise HTTPException(status_code=409, detail=' '.join(conflicts))
     patient = models.Patient(
-        full_name=data.full_name,
-        email=data.email,
+        full_name=full_name,
+        email=email,
         hashed_password=hash_password(data.password),
         age=data.age,
         gender=data.gender,
@@ -29,7 +47,13 @@ def add_patient(
         medical_personnel_id=current.id
     )
     db.add(patient)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if db.query(models.Patient.id).filter(func.lower(models.Patient.email) == email.lower()).first():
+            raise HTTPException(status_code=409, detail='This email is already registered. Use a different email address.')
+        raise HTTPException(status_code=409, detail='Unable to save this patient. Refresh your patient list and try again.')
     db.refresh(patient)
     return patient
 

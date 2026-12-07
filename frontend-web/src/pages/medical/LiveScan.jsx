@@ -94,6 +94,8 @@ export default function LiveScan() {
     patient_name: nameForPatientId(reading.patient_id),
     acetone_ppm: reading.acetone_ppm,
     diabetes_level: reading.diabetes_level,
+    predicted_bgl: reading.predicted_bgl,
+    glucose_level: reading.glucose_level,
     suggestion: reading.suggestion || 'No suggestion available.',
     source: originMessage,
     reading,
@@ -150,7 +152,7 @@ export default function LiveScan() {
   };
 
   const connectWebSocket = (sessionId) => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('breathdx.provider.token');
     if (!token || !form.patient_id) return;
 
     // Close existing WebSocket before creating a new one
@@ -192,6 +194,8 @@ export default function LiveScan() {
           patient_name: payload.patient_name,
           acetone_ppm: payload.acetone_ppm,
           diabetes_level: payload.diabetes_level,
+          predicted_bgl: payload.reading.predicted_bgl,
+          glucose_level: payload.reading.glucose_level,
           suggestion: payload.suggestion,
           source: 'Real-time reading received while listener was armed',
           reading: {
@@ -421,11 +425,15 @@ export default function LiveScan() {
             {result.predicted_bgl != null && (
               <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-3 mb-4">
                 <p className="text-sky-700 text-xs uppercase tracking-wider">Predicted Blood Glucose</p>
-                <p className="text-slate-900 font-bold text-2xl mt-1">{result.predicted_bgl.toFixed(1)} mg/dL</p>
+                <p className="text-slate-900 font-bold text-2xl mt-1">{result.predicted_bgl} mg/dL</p>
+                <p className="text-slate-700 text-sm mt-1">{result.glucose_level || 'Classification unavailable'}</p>
+                {result.glucose_level === 'Review required' && (
+                  <p className="text-slate-600 text-xs mt-1">The reference chart leaves this estimate unclassified.</p>
+                )}
               </div>
             )}
             <div className={`rounded-xl p-4 ${cfg.bg} border ${cfg.border}`}>
-              <p className={`font-bold text-lg ${cfg.color}`}>{result.diabetes_level}</p>
+              <p className={`font-bold text-lg ${cfg.color}`}>Acetone band: {result.diabetes_level}</p>
               <p className="text-slate-700 text-sm mt-1">{result.suggestion}</p>
               {result.source && <p className="text-slate-600 text-xs mt-3">{result.source}</p>}
             </div>
@@ -436,9 +444,9 @@ export default function LiveScan() {
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Acetone PPM Reference</p>
           <div className="space-y-2">
             {[
-              { label: 'Normal', range: '< 1.8 PPM', color: 'text-emerald-700', bg: 'bg-emerald-500/10' },
-              { label: 'Pre-Diabetic', range: '1.8 – 3.5 PPM', color: 'text-amber-700', bg: 'bg-yellow-500/10' },
-              { label: 'Diabetic', range: '> 3.5 PPM', color: 'text-red-700', bg: 'bg-red-500/10' },
+              { label: 'Normal', range: 'Below 1.8 ppm', color: 'text-emerald-700', bg: 'bg-emerald-500/10' },
+              { label: 'Elevated', range: '1.8 to below 3.5 ppm', color: 'text-amber-700', bg: 'bg-yellow-500/10' },
+              { label: 'High', range: '3.5 ppm and above', color: 'text-red-700', bg: 'bg-red-500/10' },
             ].map(r => (
               <div key={r.label} className={`flex items-center justify-between ${r.bg} min-h-11 flex-wrap gap-2 rounded-2xl px-4 py-2`}>
                 <span className={`text-[13px] ${r.color}`}>{r.label}</span>

@@ -1,15 +1,19 @@
 #include <DHT.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include <WiFiClientSecure.h>
+#include <time.h>
+#include "cloud_config.h"
+#include "railway_ca.h"
 
 #define MQ138_PIN  34
 #define DHT_PIN     4
 #define DHT_TYPE  DHT22
 
 // WiFi Configuration - UPDATE THESE
-const char* WIFI_SSID = "YOUR_WIFI_SSID";
-const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
-const char* API_URL = "http://10.0.0.33:8001"; // Use your PC's LAN IP, not localhost
+const char* WIFI_SSID = "eeee";
+const char* WIFI_PASSWORD = "00000000";
+const char* API_URL = "https://breathdx.up.railway.app";
 const int PATIENT_ID = 1;
 
 DHT dht(DHT_PIN, DHT_TYPE);
@@ -37,6 +41,13 @@ void setup() {
     Serial.println("\n✅ WiFi connected!");
     Serial.print("📶 IP address: ");
     Serial.println(WiFi.localIP());
+    // TLS validates the server certificate and needs the correct current time.
+    configTime(0, 0, "pool.ntp.org", "time.google.com", "time.nist.gov");
+    Serial.println("Synchronizing clock for secure Railway connection...");
+    struct tm clockInfo;
+    if (!getLocalTime(&clockInfo, 20000)) {
+      Serial.println("Clock sync pending; HTTPS will retry after sensor warmup.");
+    }
   } else {
     Serial.println("\n❌ WiFi connection failed!");
     Serial.println("⚠️  Check your WiFi credentials and try again.");
@@ -61,9 +72,12 @@ int getListenerState() {
   }
 
   HTTPClient http;
+  WiFiClientSecure secureClient;
+  secureClient.setCACert(RAILWAY_ROOT_CA);
   String url = String(API_URL) + "/readings/listener/armed-patient";
   Serial.println("🔎 Checking listener at: " + url);
-  http.begin(url);
+  http.begin(secureClient, url);
+  http.addHeader("X-Device-Token", BREATHDX_DEVICE_TOKEN);
   http.setConnectTimeout(5000);
   http.setTimeout(5000);
 
@@ -198,10 +212,13 @@ void loop() {
   if (WiFi.status() == WL_CONNECTED) {
 
     HTTPClient http;
+    WiFiClientSecure secureClient;
+    secureClient.setCACert(RAILWAY_ROOT_CA);
 
     String url = String(API_URL) + "/readings/sensor";
 
-    http.begin(url);
+    http.begin(secureClient, url);
+    http.addHeader("X-Device-Token", BREATHDX_DEVICE_TOKEN);
     http.addHeader("Content-Type", "application/json");
     http.setTimeout(10000);
 

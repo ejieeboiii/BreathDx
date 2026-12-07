@@ -7,7 +7,6 @@ const links = [
   { to: '/medical/patients', label: 'Patients', icon: 'M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m19 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
   { to: '/medical/readings', label: 'Readings', icon: 'M5 4h14v16H5zM8 8h8m-8 4h8' },
   { to: '/medical/trends', label: 'Trends', icon: 'm3 17 6-6 4 4 7-8m-5 0h5v5' },
-  { to: '/medical/livescan', label: 'Live Scan', icon: 'M3 6h18v14H3zM3 10h18M8 3v5m8-5v5m-4 4v6m-3-3h6' },
 ];
 
 export default function MedicalSidebar() {

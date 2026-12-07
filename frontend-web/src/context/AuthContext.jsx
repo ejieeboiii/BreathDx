@@ -1,10 +1,9 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { PROVIDER_TOKEN_KEY, PROVIDER_ROLE_KEY, restoreProviderSession } from '../utils/providerSession';
 import {
   loginProvider,
   registerProvider,
-  loginPatient,
   getProviderMe,
-  getPatientMe,
 } from '../utils/api';
 
 const AuthContext = createContext();
@@ -15,40 +14,35 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const savedRole = localStorage.getItem('role');
+    const token = restoreProviderSession(localStorage);
 
-    if (!token || !savedRole) {
+    if (!token) {
       setLoading(false);
       return;
     }
 
-    const fetchMe = savedRole === 'patient' ? getPatientMe : getProviderMe;
-
-    fetchMe()
+    getProviderMe()
       .then((res) => {
         setUser(res.data);
-        setRole(savedRole);
+        setRole('medical');
       })
       .catch(() => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('role');
+        localStorage.removeItem(PROVIDER_TOKEN_KEY);
+        localStorage.removeItem(PROVIDER_ROLE_KEY);
       })
       .finally(() => setLoading(false));
   }, []);
 
   const applyAuth = (res) => {
-    localStorage.setItem('token', res.data.access_token);
-    localStorage.setItem('role', res.data.role);
+    localStorage.setItem(PROVIDER_TOKEN_KEY, res.data.access_token);
+    localStorage.setItem(PROVIDER_ROLE_KEY, res.data.role);
     setUser(res.data.user);
     setRole(res.data.role);
     return res.data;
   };
 
-  const login = async (email, password, userRole) => {
-    const res = userRole === 'patient'
-      ? await loginPatient({ email, password })
-      : await loginProvider({ email, password });
+  const login = async (email, password) => {
+    const res = await loginProvider({ email, password });
     return applyAuth(res);
   };
 
@@ -59,8 +53,14 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
+      localStorage.removeItem(PROVIDER_TOKEN_KEY);
+      localStorage.removeItem(PROVIDER_ROLE_KEY);
+      // Retire the old provider keys so a refresh cannot revive a logged-out session.
+      // A mobile patient session under the legacy keys must remain untouched.
+      if (localStorage.getItem('role') === 'medical') {
+        localStorage.removeItem('token');
+        localStorage.removeItem('role');
+      }
     } catch (err) {
       console.error('Logout storage error:', err);
       setUser(null);

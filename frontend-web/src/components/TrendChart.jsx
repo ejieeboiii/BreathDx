@@ -1,6 +1,6 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 
-export default function TrendChart({ data, height = 220, light = false }) {
+export default function TrendChart({ data, height = 220, light = false, showReferenceBands = true }) {
   if (!data?.length) {
     return (
       <div className={`py-12 text-center text-sm ${light ? 'text-slate-500' : 'text-white/20'}`}>
@@ -25,9 +25,9 @@ export default function TrendChart({ data, height = 220, light = false }) {
             color: light ? '#0f172a' : 'white',
           }}
         />
-        <ReferenceLine y={1.8} stroke="rgba(234,179,8,0.35)" strokeDasharray="4 4" />
-        <ReferenceLine y={3.5} stroke="rgba(239,68,68,0.35)" strokeDasharray="4 4" />
-        <Line type="monotone" dataKey="ppm" stroke="#3b82f6" strokeWidth={2} dot={{ fill: '#3b82f6', r: light ? 4 : 3 }} />
+        {showReferenceBands && <ReferenceLine y={1.8} stroke="rgba(234,179,8,0.35)" strokeDasharray="4 4" />}
+        {showReferenceBands && <ReferenceLine y={3.5} stroke="rgba(239,68,68,0.35)" strokeDasharray="4 4" />}
+        <Line name="Breath acetone (ppm)" type="monotone" dataKey="ppm" stroke="#3b82f6" strokeWidth={2} dot={{ fill: '#3b82f6', r: light ? 4 : 3 }} />
       </LineChart>
     </ResponsiveContainer>
   );

@@ -51,16 +51,15 @@ def _load_model() -> Pipeline:
 
 
 def estimate_glucose(acetone_ppm: float) -> float:
-    """Return the SVR glucose estimate for acetone in the model's training units."""
+    """Return the experimental SVR output for the supplied sensor estimate."""
     acetone_ppm = float(acetone_ppm)
     if not math.isfinite(acetone_ppm) or acetone_ppm < 0:
         raise ValueError("Acetone concentration must be a finite, non-negative value.")
 
     model = _load_model()
+    features = pd.DataFrame({"Acetone": [acetone_ppm]})
     try:
-        predicted = float(
-            model.predict(pd.DataFrame({"Acetone": [acetone_ppm]}))[0]
-        )
+        predicted = float(model.predict(features)[0])
     except Exception as exc:
         raise GlucoseModelError("SVR prediction failed.") from exc
 
