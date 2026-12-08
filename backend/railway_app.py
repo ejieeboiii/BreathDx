@@ -1,9 +1,10 @@
-"""Single-process cloud entry point, serving both browser apps and the API."""
+"""Single-process cloud entry point, serving the landing page, both browser apps and the API."""
 import hmac
+import mimetypes
 import os
 from pathlib import Path
 
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
@@ -14,6 +15,9 @@ if not os.environ.get("BREATHDX_DEVICE_TOKEN"):
 
 # Hosted logs must never contain emailed passwords or links.
 os.environ.setdefault("EMAIL_CONSOLE_SHOW_CONTENT", "0")
+
+# Public landing page (Netlify). Set BREATHDX_LANDING_URL to "" to serve the bundled copy at / instead.
+LANDING_URL = os.environ.get("BREATHDX_LANDING_URL", "https://breathdx.netlify.app/").strip()
 
 from main import app
 
@@ -32,6 +36,13 @@ class BrowserApp(StaticFiles):
 @app.middleware("http")
 async def protect_device_endpoints(request, call_next):
     if request.url.path == "/" and request.method in {"GET", "HEAD"}:
+        # The public landing page lives on its own domain; send visitors there when it is configured.
+        if LANDING_URL:
+            return RedirectResponse(LANDING_URL, status_code=302)
+        # Otherwise open the bundled copy (main.py's JSON status stays at /health and /docs).
+        landing_index = landing_root / "index.html"
+        if landing_index.is_file():
+            return FileResponse(landing_index, media_type="text/html")
         return RedirectResponse("/admin/", status_code=302)
     if request.url.path.rstrip("/") in {
         "/readings/sensor", "/readings/listener/armed-patient", "/readings/listener/ping"
@@ -50,3 +61,11 @@ def browser_apps():
 static_root = Path(os.environ.get("BREATHDX_STATIC_ROOT", "/app/static"))
 app.mount("/admin", BrowserApp(directory=static_root / "admin", html=True), name="admin")
 app.mount("/mobile", BrowserApp(directory=static_root / "mobile", html=True), name="mobile")
+
+# Product landing page and APK download at the site root. Mounted last, so the API routes and the
+# /admin and /mobile apps above always take precedence over it.
+mimetypes.add_type("application/vnd.android.package-archive", ".apk")
+mimetypes.add_type("image/webp", ".webp")  # not known to Python 3.11's built-in table
+landing_root = static_root / "landing"
+if landing_root.is_dir():
+    app.mount("/", StaticFiles(directory=landing_root, html=True), name="landing")

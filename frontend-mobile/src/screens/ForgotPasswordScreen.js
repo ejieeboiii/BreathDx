@@ -60,17 +60,18 @@ export default function ForgotPasswordScreen({ navigation }) {
 }
 
 export const formStyles = StyleSheet.create({
-  container: { flexGrow: 1, backgroundColor: '#f2f6fb', paddingHorizontal: 22, paddingBottom: 32 },
-  card: { backgroundColor: '#fff', borderRadius: 30, padding: 24, shadowColor: '#17324d', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.14, shadowRadius: 20, elevation: 8 },
-  title: { color: '#1c2637', fontSize: 24, fontWeight: '700', letterSpacing: -0.5 },
-  subtitle: { color: '#53677b', fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 22 },
-  label: { fontSize: 12, color: '#455d73', fontWeight: '700', letterSpacing: 1.2, marginBottom: 9 },
-  input: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#d7e2ec', borderRadius: 20, minHeight: 58, paddingHorizontal: 18, paddingVertical: 14, color: '#263b50', fontSize: 16, marginBottom: 16 },
-  error: { color: '#b42336', fontSize: 13, marginBottom: 12, backgroundColor: '#fff0f1', padding: 12, borderRadius: 10 },
-  success: { color: '#166534', fontSize: 13, lineHeight: 19, marginBottom: 12, backgroundColor: '#ecfdf5', padding: 12, borderRadius: 10 },
-  btn: { backgroundColor: '#1d5fd0', borderRadius: 20, paddingVertical: 17, alignItems: 'center', marginTop: 4 },
+  // Same palette as the sign-in screen and the web dashboard (Tailwind sky / slate).
+  container: { flexGrow: 1, backgroundColor: '#f5f7fa', paddingHorizontal: 22, paddingBottom: 32 },
+  card: { backgroundColor: '#fff', borderRadius: 24, borderWidth: 1, borderColor: '#e2e8f0', padding: 22, shadowColor: '#94a3b8', shadowOffset: { width: 0, height: 14 }, shadowOpacity: 0.22, shadowRadius: 24, elevation: 6 },
+  title: { color: '#0f172a', fontSize: 24, fontWeight: '700', letterSpacing: -0.5 },
+  subtitle: { color: '#475569', fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 22 },
+  label: { fontSize: 12, color: '#334155', fontWeight: '700', letterSpacing: 1.8, marginBottom: 8 },
+  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 14, minHeight: 54, paddingHorizontal: 16, paddingVertical: 13, color: '#0f172a', fontSize: 16, marginBottom: 16 },
+  error: { color: '#b91c1c', fontSize: 13, lineHeight: 19, marginBottom: 12, backgroundColor: '#fef2f2', borderWidth: 1, borderColor: '#fecaca', padding: 12, borderRadius: 12 },
+  success: { color: '#166534', fontSize: 13, lineHeight: 19, marginBottom: 12, backgroundColor: '#ecfdf5', borderWidth: 1, borderColor: '#a7f3d0', padding: 12, borderRadius: 12 },
+  btn: { backgroundColor: '#0284c7', borderRadius: 14, paddingVertical: 16, alignItems: 'center', marginTop: 4, shadowColor: '#0284c7', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 5 },
   btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
   back: { paddingVertical: 8, marginBottom: 14 },
-  backText: { color: '#1d5fd0', fontSize: 15, fontWeight: '600' },
+  backText: { color: '#0369a1', fontSize: 15, fontWeight: '600' },
 });
 const styles = formStyles;
