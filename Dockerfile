@@ -21,4 +21,5 @@ COPY backend/*.py ./
 COPY backend/models/glucose_svr.pkl ./models/glucose_svr.pkl
 COPY --from=web /build/admin/dist /app/static/admin
 COPY --from=mobile /build/mobile/dist /app/static/mobile
+COPY landing/ /app/static/landing/
 CMD ["sh", "-c", "exec uvicorn railway_app:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

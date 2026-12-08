@@ -27,3 +27,5 @@
 !frontend-mobile/src/**
 !frontend-mobile/assets/
 !frontend-mobile/assets/**
+!landing/
+!landing/**

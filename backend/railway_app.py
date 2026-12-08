@@ -1,9 +1,10 @@
-"""Single-process cloud entry point, serving both browser apps and the API."""
+"""Single-process cloud entry point, serving the landing page, both browser apps and the API."""
 import hmac
+import mimetypes
 import os
 from pathlib import Path
 
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
@@ -32,6 +33,10 @@ class BrowserApp(StaticFiles):
 @app.middleware("http")
 async def protect_device_endpoints(request, call_next):
     if request.url.path == "/" and request.method in {"GET", "HEAD"}:
+        # The hosted site opens on the landing page (main.py's JSON status stays at /health and /docs).
+        landing_index = landing_root / "index.html"
+        if landing_index.is_file():
+            return FileResponse(landing_index, media_type="text/html")
         return RedirectResponse("/admin/", status_code=302)
     if request.url.path.rstrip("/") in {
         "/readings/sensor", "/readings/listener/armed-patient", "/readings/listener/ping"
@@ -50,3 +55,11 @@ def browser_apps():
 static_root = Path(os.environ.get("BREATHDX_STATIC_ROOT", "/app/static"))
 app.mount("/admin", BrowserApp(directory=static_root / "admin", html=True), name="admin")
 app.mount("/mobile", BrowserApp(directory=static_root / "mobile", html=True), name="mobile")
+
+# Product landing page and APK download at the site root. Mounted last, so the API routes and the
+# /admin and /mobile apps above always take precedence over it.
+mimetypes.add_type("application/vnd.android.package-archive", ".apk")
+mimetypes.add_type("image/webp", ".webp")  # not known to Python 3.11's built-in table
+landing_root = static_root / "landing"
+if landing_root.is_dir():
+    app.mount("/", StaticFiles(directory=landing_root, html=True), name="landing")

@@ -15,7 +15,7 @@ foreach ($folder in @('frontend-web', 'frontend-mobile')) {
     $files += Get-ChildItem (Join-Path $projectRoot $folder) -File -Filter '*.config.*' |
         ForEach-Object { "$folder/" + $_.Name }
 }
-foreach ($folder in @('frontend-web/src', 'frontend-web/public', 'frontend-mobile/src', 'frontend-mobile/assets')) {
+foreach ($folder in @('frontend-web/src', 'frontend-web/public', 'frontend-mobile/src', 'frontend-mobile/assets', 'landing')) {
     $files += Get-ChildItem (Join-Path $projectRoot $folder) -Recurse -File |
         ForEach-Object { $_.FullName.Substring($projectRoot.Length + 1) }
 }
@@ -24,6 +24,11 @@ foreach ($relative in ($files | Select-Object -Unique)) {
     New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
     Copy-Item -LiteralPath (Join-Path $projectRoot $relative) -Destination $destination -Force
 }
+# The Android APK is built locally (release/) and is not kept in Git; the landing page links to it.
+$apk = Join-Path $projectRoot 'release/BreathDx-v1.0.0.apk'
+if (-not (Test-Path $apk)) { throw 'Missing release/BreathDx-v1.0.0.apk - build the APK first.' }
+New-Item -ItemType Directory -Force -Path (Join-Path $stageRoot 'landing/downloads') | Out-Null
+Copy-Item -LiteralPath $apk -Destination (Join-Path $stageRoot 'landing/downloads/BreathDx-v1.0.0.apk') -Force
 $unsafe = Get-ChildItem $stageRoot -Recurse -File | Where-Object {
     $_.Name -like '.env*' -or $_.Extension -in @('.db', '.sqlite', '.sqlite3', '.ino', '.pem', '.key')
 }

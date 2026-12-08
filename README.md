@@ -20,7 +20,7 @@ results, trends and health tips.
 | Medical staff web dashboard | https://breathdx.up.railway.app/admin/ |
 | Patient app (browser version) | https://breathdx-mobile.up.railway.app/ |
 | API health check | https://breathdx.up.railway.app/health |
-| Landing page and APK download | _to be added_ |
+| Landing page and APK download | https://breathdx.up.railway.app/ (APK: https://breathdx.up.railway.app/downloads/BreathDx-v1.0.0.apk) |
 
 The test accounts for evaluation are given in the LMS submission (Section V table), not in
 this repository. To create test accounts on your own copy, see

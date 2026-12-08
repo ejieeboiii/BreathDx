@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BreathDx – Non-Invasive Diabetes Monitoring</title>
+  <meta name="description" content="BreathDx estimates diabetes risk from a breath sample. Download the Android app, or sign in to the medical staff dashboard.">
+  <meta name="theme-color" content="#0b5fa8">
+  <link rel="icon" type="image/png" href="images/breathdx-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+
+  <!-- ── Header ─────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="BreathDx home">
+        <img src="images/breathdx-logo.png" alt="" width="40" height="40">
+        <span>BreathDx</span>
+      </a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#demo">Demo</a>
+        <a href="#requirements">Requirements</a>
+        <a href="#docs">Manual</a>
+        <a href="#team">Team</a>
+        <a class="nav-cta" href="#download">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ── Hero ─────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="wrap glass hero-card">
+        <p class="eyebrow">Capstone project · Davao del Norte State College</p>
+        <h1>Breath-Based Diabetes<br>Monitoring Made Simple</h1>
+        <p class="lead">BreathDx estimates diabetes risk from a single breath — no finger-prick needed.
+          Patients follow their results on their phone, and medical staff review everything from one dashboard.</p>
+
+        <div class="store-row">
+          <a class="store-btn" href="downloads/BreathDx-v1.0.0.apk" download data-apk>
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#3ddc84" d="M17.6 9.48l1.84-3.18a.37.37 0 10-.64-.37l-1.87 3.23a11.4 11.4 0 00-9.86 0L5.2 5.93a.37.37 0 10-.64.37L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
+            <span><small>Download the APK for</small>Android</span>
+          </a>
+          <a class="store-btn" href="https://breathdx-mobile.up.railway.app/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#7cc8f5" stroke-width="1.8"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18" fill="none" stroke="#7cc8f5" stroke-width="1.8"/></svg>
+            <span><small>Or open it in your</small>Web browser</span>
+          </a>
+        </div>
+        <p class="hero-meta">Version 1.0.0 · Android 7.0 or newer · 51 MB · Free
+          <span class="dot">·</span> Medical staff: <a href="/admin/">sign in to the dashboard</a></p>
+
+        <div class="phones" aria-label="BreathDx patient app screens">
+          <figure class="phone tilt-left"><img src="images/mobile-results.webp" alt="My Results screen listing breath readings" loading="lazy"></figure>
+          <figure class="phone center"><img src="images/mobile-dashboard.webp" alt="Patient dashboard showing the latest glucose estimate, acetone, temperature and humidity"></figure>
+          <figure class="phone tilt-right"><img src="images/mobile-trend.webp" alt="My Trend screen with a 30-day acetone chart" loading="lazy"></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Why BreathDx ─────────────────────────────────────── -->
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section-title">Why choose BreathDx?</h2>
+        <div class="cards three">
+          <article class="card glass">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M4 9c3 0 3-3 6-3s3 3 6 3M4 14c3 0 3-3 6-3s3 3 6 3M4 19c3 0 3-3 6-3s3 3 6 3"/></svg></div>
+            <h3>No needles</h3>
+            <p>A breath sample replaces the finger-prick. The device measures acetone, which rises when glucose control is poor.</p>
+          </article>
+          <article class="card glass">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></div>
+            <h3>Results in seconds</h3>
+            <p>Each scan is classified as Normal, Pre-Diabetic or Diabetic, with an estimated blood glucose level and advice.</p>
+          </article>
+          <article class="card glass">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z M9 12l2 2 4-4"/></svg></div>
+            <h3>Care stays connected</h3>
+            <p>Medical staff see every reading as it happens, and patients are notified the moment a result is saved.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── About ────────────────────────────────────────────── -->
+    <section class="section" id="about">
+      <div class="wrap">
+        <h2 class="section-title">About the system</h2>
+        <div class="about-grid">
+          <article class="card glass">
+            <h3>The problem</h3>
+            <p>Regular blood glucose checks need a finger-prick, test strips and a visit or a meter at home. Many people
+              skip them because they are painful, costly or inconvenient, so rising glucose often goes unnoticed until it is serious.</p>
+          </article>
+          <article class="card glass">
+            <h3>Our purpose</h3>
+            <p>BreathDx is a non-invasive monitoring aid. An ESP32 device with an MQ-138 gas sensor reads acetone in exhaled
+              breath, a DHT22 sensor records temperature and humidity, and a machine-learning (SVR) model estimates blood glucose.</p>
+          </article>
+          <article class="card glass">
+            <h3>Objectives</h3>
+            <ul class="ticks">
+              <li>Screen for diabetes risk without drawing blood</li>
+              <li>Let patients track their own readings over time</li>
+              <li>Give medical staff one place to monitor every patient</li>
+              <li>Keep accounts and records secure and auditable</li>
+            </ul>
+          </article>
+          <article class="card glass">
+            <h3>Who it is for</h3>
+            <ul class="ticks">
+              <li><strong>Patients</strong> who need regular monitoring — mobile app</li>
+              <li><strong>Medical staff</strong> (doctors, nurses, clinic staff) who manage patients — web dashboard</li>
+              <li><strong>Clinics and barangay health centres</strong> looking for low-cost screening</li>
+            </ul>
+          </article>
+        </div>
+        <p class="disclaimer">BreathDx is a monitoring aid developed as a capstone project. It is not a medical diagnostic device and does not replace a laboratory test or a doctor’s advice.</p>
+      </div>
+    </section>
+
+    <!-- ── How it works ─────────────────────────────────────── -->
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section-title">How it works</h2>
+        <ol class="steps">
+          <li class="card glass"><span class="step-no">1</span><h3>Staff create the account</h3><p>Medical staff add the patient. BreathDx emails a temporary password, which the patient changes at first login.</p></li>
+          <li class="card glass"><span class="step-no">2</span><h3>Patient starts a scan</h3><p>The patient taps <em>Scan</em> in the app and breathes into the BreathDx device.</p></li>
+          <li class="card glass"><span class="step-no">3</span><h3>Instant analysis</h3><p>The server checks the sample, converts it to acetone ppm, classifies it and estimates glucose.</p></li>
+          <li class="card glass"><span class="step-no">4</span><h3>Everyone is notified</h3><p>The patient and their medical staff get a live notification, and the result appears in charts and history.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ── Features ─────────────────────────────────────────── -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <h2 class="section-title">System features</h2>
+        <div class="cards three">
+          <article class="card glass feature">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M12 3v3M5 8a7 7 0 0114 0v4l2 4H3l2-4zM9 19a3 3 0 006 0"/></svg></div>
+            <h3>Breath scan & results</h3>
+            <p>Acetone ppm, temperature, humidity, diabetes level, SVR glucose estimate and a health suggestion for every scan.</p>
+          </article>
+          <article class="card glass feature">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></div>
+            <h3>Trends & history</h3>
+            <p>Patients see a 30-day chart of their readings; staff compare daily averages across all patients.</p>
+          </article>
+          <article class="card glass feature">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></svg></div>
+            <h3>Real-time notifications</h3>
+            <p>New readings, reviews, account events and scan reminders arrive instantly — no page refresh — with an unread badge.</p>
+          </article>
+          <article class="card glass feature">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 10-8 0M4 20a8 8 0 0116 0M18 8h4M20 6v4"/></svg></div>
+            <h3>Patient management</h3>
+            <p>Staff add, search, filter and remove patients, and reset a patient’s password with one click.</p>
+          </article>
+          <article class="card glass feature">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M4 6l8 6 8-6M4 6h16v12H4z"/></svg></div>
+            <h3>Secure email accounts</h3>
+            <p>Email verification, emailed temporary passwords with a forced change, and Forgot Password with single-use links.</p>
+          </article>
+          <article class="card glass feature">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"/></svg></div>
+            <h3>Activity logs & audit trail</h3>
+            <p>A tamper-protected record of sign-ins, account changes, scans and readings, with search and filters.</p>
+          </article>
+          <article class="card glass feature">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg></div>
+            <h3>Live scan control</h3>
+            <p>Staff can arm the device for a chosen patient and watch the result arrive live on the dashboard.</p>
+          </article>
+          <article class="card glass feature">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5V16h8v-2.5A6 6 0 0012 3z"/></svg></div>
+            <h3>Health tips</h3>
+            <p>Wellness suggestions that follow the patient’s latest level and whether their readings are rising or falling.</p>
+          </article>
+          <article class="card glass feature">
+            <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M5 4h14v6H5zM5 14h14v6H5zM8 7h.01M8 17h.01"/></svg></div>
+            <h3>IoT breath device</h3>
+            <p>ESP32 + MQ-138 + DHT22 hardware sends readings securely over Wi-Fi to the cloud server.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Screenshots ──────────────────────────────────────── -->
+    <section class="section" id="screenshots">
+      <div class="wrap">
+        <h2 class="section-title">Application screenshots</h2>
+        <div class="tabs" role="tablist" aria-label="Screenshot groups">
+          <button role="tab" aria-selected="true" aria-controls="shots-patient" id="tab-patient">Patient app</button>
+          <button role="tab" aria-selected="false" aria-controls="shots-staff" id="tab-staff" tabindex="-1">Medical staff dashboard</button>
+        </div>
+        <div class="shots phone-shots" id="shots-patient" role="tabpanel" aria-labelledby="tab-patient">
+          <figure><button class="zoom" data-full="images/mobile-login.webp"><img src="images/mobile-login.webp" alt="Patient sign-in screen" loading="lazy"></button><figcaption>Sign in & forgot password</figcaption></figure>
+          <figure><button class="zoom" data-full="images/mobile-dashboard.webp"><img src="images/mobile-dashboard.webp" alt="Patient home screen" loading="lazy"></button><figcaption>Home – latest result</figcaption></figure>
+          <figure><button class="zoom" data-full="images/mobile-results.webp"><img src="images/mobile-results.webp" alt="My Results screen" loading="lazy"></button><figcaption>My Results</figcaption></figure>
+          <figure><button class="zoom" data-full="images/mobile-trend.webp"><img src="images/mobile-trend.webp" alt="My Trend screen" loading="lazy"></button><figcaption>My Trend</figcaption></figure>
+          <figure><button class="zoom" data-full="images/mobile-tips.webp"><img src="images/mobile-tips.webp" alt="Health Tips screen" loading="lazy"></button><figcaption>Health Tips</figcaption></figure>
+        </div>
+        <div class="shots web-shots" id="shots-staff" role="tabpanel" aria-labelledby="tab-staff" hidden>
+          <figure><button class="zoom" data-full="images/web-dashboard.webp"><img src="images/web-dashboard.webp" alt="Medical staff dashboard" loading="lazy"></button><figcaption>Dashboard</figcaption></figure>
+          <figure><button class="zoom" data-full="images/web-patients.webp"><img src="images/web-patients.webp" alt="Patients page" loading="lazy"></button><figcaption>Patients</figcaption></figure>
+          <figure><button class="zoom" data-full="images/web-readings.webp"><img src="images/web-readings.webp" alt="Readings page" loading="lazy"></button><figcaption>Readings</figcaption></figure>
+          <figure><button class="zoom" data-full="images/web-trends.webp"><img src="images/web-trends.webp" alt="Trends page" loading="lazy"></button><figcaption>Trends</figcaption></figure>
+          <figure><button class="zoom" data-full="images/web-activity-logs.webp"><img src="images/web-activity-logs.webp" alt="Activity Logs page" loading="lazy"></button><figcaption>Activity Logs</figcaption></figure>
+          <figure><button class="zoom" data-full="images/web-notifications.webp"><img src="images/web-notifications.webp" alt="Live notifications panel" loading="lazy"></button><figcaption>Live notifications</figcaption></figure>
+        </div>
+        <p class="note">Screens shown with sample patient data.</p>
+      </div>
+    </section>
+
+    <!-- ── Demo video ───────────────────────────────────────── -->
+    <section class="section" id="demo">
+      <div class="wrap">
+        <h2 class="section-title">System demo video</h2>
+        <div class="card glass demo-card" id="demo-slot">
+          <p class="pending">The demo video will appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Requirements ─────────────────────────────────────── -->
+    <section class="section" id="requirements">
+      <div class="wrap">
+        <h2 class="section-title">System requirements</h2>
+        <div class="cards three">
+          <article class="card glass">
+            <h3>Patient app (Android)</h3>
+            <ul class="ticks">
+              <li>Android 7.0 (API 24) or newer</li>
+              <li>2 GB RAM or more recommended</li>
+              <li>About 150 MB of free storage</li>
+              <li>Internet connection (Wi-Fi or mobile data)</li>
+            </ul>
+          </article>
+          <article class="card glass">
+            <h3>Web dashboard & web app</h3>
+            <ul class="ticks">
+              <li>Current Chrome, Edge, Firefox or Safari</li>
+              <li>Windows, macOS, Linux, Android or iOS</li>
+              <li>Screen width 360 px or more</li>
+              <li>Internet connection</li>
+            </ul>
+          </article>
+          <article class="card glass">
+            <h3>Breath scanning device</h3>
+            <ul class="ticks">
+              <li>BreathDx device: ESP32, MQ-138 and DHT22 sensors</li>
+              <li>2.4 GHz Wi-Fi with internet access</li>
+              <li>5-minute sensor warm-up after power-on</li>
+              <li>Provided and set up by the clinic</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Download & installation ──────────────────────────── -->
+    <section class="section" id="download">
+      <div class="wrap">
+        <h2 class="section-title">Download & installation</h2>
+        <div class="download-grid">
+          <article class="card glass download-card">
+            <img src="images/breathdx-logo.png" alt="" width="72" height="72">
+            <h3>BreathDx for Android</h3>
+            <dl class="version">
+              <div><dt>Version</dt><dd>1.0.0 (build 3)</dd></div>
+              <div><dt>Released</dt><dd>December 2026</dd></div>
+              <div><dt>Size</dt><dd>51 MB</dd></div>
+              <div><dt>Requires</dt><dd>Android 7.0+</dd></div>
+            </dl>
+            <a class="btn primary" href="downloads/BreathDx-v1.0.0.apk" download data-apk>Download APK</a>
+            <a class="btn ghost" href="https://breathdx-mobile.up.railway.app/" target="_blank" rel="noopener">Use the web version instead</a>
+          </article>
+          <article class="card glass">
+            <h3>Install on your phone</h3>
+            <ol class="numbered">
+              <li>Tap <strong>Download APK</strong> on your Android phone and wait for the download to finish.</li>
+              <li>Open the downloaded file <em>BreathDx-v1.0.0.apk</em> from your notifications or the Downloads folder.</li>
+              <li>If Android asks, allow <strong>Install unknown apps</strong> for your browser or file manager, then go back.</li>
+              <li>Tap <strong>Install</strong>. If Google Play Protect shows a warning, choose <strong>Install anyway</strong> (the app is not on the Play Store).</li>
+              <li>Tap <strong>Open</strong>, or find <strong>BreathDx</strong> on your home screen.</li>
+            </ol>
+            <h3 class="sub">After installation</h3>
+            <ol class="numbered">
+              <li>Sign in with the email address your medical staff registered and the <strong>temporary password</strong> emailed to you.</li>
+              <li>Create your own password when the app asks you to.</li>
+              <li>Tap <strong>Scan</strong> when you are at the BreathDx device, then breathe into it as instructed.</li>
+              <li>Your result appears on Home, and in <strong>Results</strong> and <strong>Trend</strong>.</li>
+            </ol>
+            <p class="note">Medical staff do not need to install anything: <a href="/admin/">open the web dashboard</a>, register, and confirm your email.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Manual & documentation ───────────────────────────── -->
+    <section class="section" id="docs">
+      <div class="wrap">
+        <h2 class="section-title">User manual & documentation</h2>
+        <div class="docs-grid">
+          <article class="card glass manual-card">
+            <div class="icon-tile big"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg></div>
+            <h3>BreathDx User Manual (PDF)</h3>
+            <p>Step-by-step guide for patients and medical staff: installation, sign-in, scanning, results, notifications, activity logs and troubleshooting.</p>
+            <div id="manual-slot"><p class="pending">The user manual will be available here.</p></div>
+          </article>
+          <article class="card glass">
+            <h3>Troubleshooting</h3>
+            <details><summary>The app says it cannot reach the server</summary><p>Check that your phone is connected to the internet, then try again. If you use mobile data, make sure data is allowed for BreathDx.</p></details>
+            <details><summary>“App not installed” when opening the APK</summary><p>Uninstall any older BreathDx version first, make sure you have at least 150 MB free, then install again.</p></details>
+            <details><summary>I didn’t get the verification or password email</summary><p>Check your Spam or Promotions folder and mark the email as “Not spam”. You can request a new email after one minute.</p></details>
+            <details><summary>My temporary password doesn’t work</summary><p>Temporary passwords expire after 72 hours. Ask your medical staff to reset it, or use <em>Forgot password?</em> on the sign-in screen.</p></details>
+            <details><summary>The reset link says it is invalid</summary><p>Reset links work once and expire after 30 minutes. Request a new one from <em>Forgot password?</em>.</p></details>
+            <details><summary>My breath sample was not accepted</summary><p>Let the device warm up for 5 minutes after it is switched on, then breathe steadily into the sensor until the scan finishes.</p></details>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Team ─────────────────────────────────────────────── -->
+    <section class="section" id="team">
+      <div class="wrap">
+        <h2 class="section-title">Development team</h2>
+        <p class="section-sub">Davao del Norte State College</p>
+        <div class="cards three team">
+          <article class="card glass member">
+            <span class="avatar" aria-hidden="true">EM</span>
+            <h3>Ed Anthony Medina</h3>
+            <p class="role">Developer</p>
+            <p>Builds the backend, web dashboard, mobile app and device integration.</p>
+          </article>
+          <article class="card glass member">
+            <span class="avatar" aria-hidden="true">WP</span>
+            <h3>Welson Jic Pakiding</h3>
+            <p class="role">System Analyst</p>
+            <p>Gathers requirements and designs the system’s processes, data and workflows.</p>
+          </article>
+          <article class="card glass member">
+            <span class="avatar" aria-hidden="true">KB</span>
+            <h3>Kian Balani</h3>
+            <p class="role">Documentation Team</p>
+            <p>Prepares the user manual, project documentation and system demo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CTA ──────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="wrap">
+        <div class="cta">
+          <h2>Ready to monitor without needles?</h2>
+          <p>Download BreathDx for Android, or open the web version on any device.</p>
+          <a class="btn light" href="downloads/BreathDx-v1.0.0.apk" download data-apk>Download BreathDx — Android APK</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top"><img src="images/breathdx-logo.png" alt="" width="32" height="32"><span>BreathDx</span></a>
+        <p>Non-Invasive Diabetes Monitoring System Using Breath Analysis.<br>A capstone project of Davao del Norte State College.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <div>
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#screenshots">Screenshots</a>
+          <a href="#download">Download</a>
+        </div>
+        <div>
+          <h4>Apps</h4>
+          <a href="/admin/">Medical staff dashboard</a>
+          <a href="https://breathdx-mobile.up.railway.app/" target="_blank" rel="noopener">Patient web app</a>
+          <a href="downloads/BreathDx-v1.0.0.apk" download data-apk>Android APK</a>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <a href="#docs">User manual</a>
+          <a href="#docs">Troubleshooting</a>
+          <a href="https://github.com/ejieeboiii/BreathDx" target="_blank" rel="noopener">GitHub repository</a>
+        </div>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© 2026 BreathDx · Davao del Norte State College. For monitoring purposes only; not a medical diagnosis.</p>
+    </div>
+  </footer>
+
+  <div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <button class="lightbox-close" aria-label="Close preview">✕</button>
+    <img alt="">
+  </div>
+
+  <script src="landing.js"></script>
+</body>
+</html>
