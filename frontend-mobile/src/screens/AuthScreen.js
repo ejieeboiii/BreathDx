@@ -81,7 +81,6 @@ export default function AuthScreen({ navigation }) {
           <Text style={[styles.headline, compact && styles.headlineCompact]} accessibilityRole="header">
             A <Text style={styles.headlineAccent}>Healthier</Text>{'\n'}Tomorrow
           </Text>
-          <Text style={styles.tagline}>Non-invasive diabetes monitoring using breath analysis for a healthier you.</Text>
         </View>
 
         <View style={styles.card}>
@@ -164,7 +163,6 @@ const styles = StyleSheet.create({
   headline: { fontSize: 40, lineHeight: 43, fontWeight: '800', color: C.ink, letterSpacing: -1, marginTop: 10 },
   headlineCompact: { fontSize: 34, lineHeight: 37 },
   headlineAccent: { color: C.brandDark },
-  tagline: { fontSize: 15, lineHeight: 23, color: C.text, marginTop: 12 },
 
   card: {
     backgroundColor: '#fff', borderRadius: 24, borderWidth: 1, borderColor: C.line, padding: 22,
