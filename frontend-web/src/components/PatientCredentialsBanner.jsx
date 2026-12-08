@@ -1,4 +1,4 @@
-export default function PatientCredentialsBanner({ email, password, onDismiss, title = 'Login credentials (shown once)' }) {
+export default function PatientCredentialsBanner({ email, password, onDismiss, title = 'Login credentials (shown once)', note }) {
   if (!email || !password) return null;
 
   const copy = async () => {
@@ -16,7 +16,7 @@ export default function PatientCredentialsBanner({ email, password, onDismiss, t
         <div>
           <p className="text-emerald-300 text-sm font-semibold">{title}</p>
           <p className="text-white/40 text-xs mt-1">
-            Copy and share with the patient. The password cannot be viewed again after you close this.
+            {note || 'Copy and share with the patient. The password cannot be viewed again after you close this.'}
           </p>
         </div>
         {onDismiss && (

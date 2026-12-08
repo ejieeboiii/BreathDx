@@ -13,6 +13,8 @@ export default defineConfig({
       '/auth': { target: backendTarget, changeOrigin: true },
       '/patients': { target: backendTarget, changeOrigin: true },
       '/readings': { target: backendTarget, changeOrigin: true, ws: true },
+      '/activity-logs': { target: backendTarget, changeOrigin: true },
+      '/notifications': { target: backendTarget, changeOrigin: true, ws: true },
       '/health': { target: backendTarget, changeOrigin: true },
     },
   },

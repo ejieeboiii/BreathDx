@@ -1,5 +1,7 @@
 import PatientTabBar from '../components/PatientTabBar';
 import { ScanProvider } from '../context/ScanContext';
+import { NotificationProvider } from '../context/NotificationContext';
+import { NotificationBanner } from '../components/NotificationBell';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -8,6 +10,8 @@ import { useAuth } from '../context/AuthContext';
 import LoadingView from '../components/LoadingView';
 
 import AuthScreen from '../screens/AuthScreen';
+import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
+import ChangePasswordScreen from '../screens/ChangePasswordScreen';
 
 import MedicalDashboardScreen from '../screens/medical/DashboardScreen';
 import PatientsScreen from '../screens/medical/PatientsScreen';
@@ -93,14 +97,17 @@ function MedicalTabs() {
 }
 
 function PatientTabs() {
-  return <ScanProvider>
-    <Tab.Navigator tabBar={props => <PatientTabBar {...props} />} screenOptions={{ headerShown: false }}>
-      <Tab.Screen name="Dashboard" component={PatientDashboardScreen} />
-      <Tab.Screen name="Results" component={MyResultsScreen} />
-      <Tab.Screen name="Trend" component={MyTrendScreen} />
-      <Tab.Screen name="Tips" component={HealthTipsScreen} />
-    </Tab.Navigator>
-  </ScanProvider>;
+  return <NotificationProvider>
+    <ScanProvider>
+      <Tab.Navigator tabBar={props => <PatientTabBar {...props} />} screenOptions={{ headerShown: false }}>
+        <Tab.Screen name="Dashboard" component={PatientDashboardScreen} />
+        <Tab.Screen name="Results" component={MyResultsScreen} />
+        <Tab.Screen name="Trend" component={MyTrendScreen} />
+        <Tab.Screen name="Tips" component={HealthTipsScreen} />
+      </Tab.Navigator>
+      <NotificationBanner />
+    </ScanProvider>
+  </NotificationProvider>;
 }
 
 export default function AppNavigator() {
@@ -112,11 +119,15 @@ export default function AppNavigator() {
     <NavigationContainer>
       {user ? (
         <Stack.Navigator key={role || 'main'} screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="Main" component={role === 'patient' ? PatientTabs : MedicalTabs} />
+          {role === 'patient' && user.must_change_password
+            // Temporary password: nothing else is reachable until it is replaced.
+            ? <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+            : <Stack.Screen name="Main" component={role === 'patient' ? PatientTabs : MedicalTabs} />}
         </Stack.Navigator>
       ) : (
         <Stack.Navigator key="auth" screenOptions={{ headerShown: false }}>
           <Stack.Screen name="Auth" component={AuthScreen} />
+          <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
         </Stack.Navigator>
       )}
     </NavigationContainer>

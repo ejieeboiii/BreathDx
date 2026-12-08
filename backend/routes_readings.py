@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 from typing import Dict, List, Optional, Tuple
 from database import SessionLocal, get_db
@@ -16,6 +16,7 @@ from classifier import (
 from patient_readings import router as patient_readings_router
 from patient_scan import router as patient_scan_router
 import listener_session
+from audit import record_activity
 import models, schemas
 import logging
 
@@ -23,6 +24,9 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+# Same rule as the web app's "Readings needing review" filter.
+READINGS_NEEDING_REVIEW = {"Low", "Danger - Low", "High", "Danger - High", "Review required"}
 router.include_router(patient_readings_router)
 router.include_router(patient_scan_router)
 
@@ -100,6 +104,7 @@ def start_listener(
     body: schemas.ListenerArmRequest,
     db: Session = Depends(get_db),
     current=Depends(get_current_medical),
+    request: Request = None,
 ):
     patient = db.query(models.Patient).filter(
         models.Patient.id == body.patient_id,
@@ -109,6 +114,8 @@ def start_listener(
         raise HTTPException(status_code=404, detail="Patient not found.")
     if not listener_session.arm_listener(current.id, patient.id, patient.full_name):
         raise HTTPException(status_code=409, detail="The device already has an active scan. Finish or stop it before selecting another patient.")
+    record_activity(db, actor=current, action="Start Scan", module="Breath Scan", patient_id=patient.id,
+                    request=request, description=f"Reserved the breath sensor for {patient.full_name} (#{patient.id}).")
     return {
         "armed": True,
         "patient_id": patient.id,
@@ -118,9 +125,11 @@ def start_listener(
 
 
 @router.post("/listener/stop", response_model=schemas.ArmedPatientResponse)
-def stop_listener(current=Depends(get_current_medical)):
+def stop_listener(current=Depends(get_current_medical), db: Session = Depends(get_db), request: Request = None):
     if not listener_session.disarm_listener(current.id):
         raise HTTPException(status_code=409, detail="The scan is processing or belongs to another provider.")
+    record_activity(db, actor=current, action="Stop Scan", module="Breath Scan", request=request,
+                    description="Cancelled the breath sensor reservation.")
     return {"armed": False, "message": "Listener stopped."}
 
 
@@ -156,6 +165,11 @@ async def receive_sensor_data(data: schemas.SensorData, db: Session = Depends(ge
     session = _resolve_listener_session()
     ok, breath_msg = validate_breath_signal(data.raw_sensor_value, data.baseline_adc)
     if not ok:
+        record_activity(db, action="Record Reading", module="Readings", status="Failed",
+                        actor_role="device", actor_name="BreathDx sensor",
+                        medical_personnel_id=session["medical_personnel_id"],
+                        patient_id=session["patient_id"],
+                        description=f"Breath sample for {session['patient_name']} rejected: {breath_msg}")
         raise HTTPException(status_code=400, detail=breath_msg)
 
     claimed_session = listener_session.claim_reading(session["session_id"])
@@ -231,6 +245,19 @@ async def receive_sensor_data(data: schemas.SensorData, db: Session = Depends(ge
         "predicted_bgl": predicted_bgl,
         "glucose_level": reading.effective_glucose_level,
     }
+    record_activity(db, action="Record Reading", module="Readings",
+                    actor_role="device", actor_name="BreathDx sensor",
+                    medical_personnel_id=patient.medical_personnel_id, patient_id=patient.id,
+                    description=(f"Breath reading #{reading.id} saved for {patient.full_name}: "
+                                 f"{acetone_ppm:.2f} ppm acetone, estimated glucose {predicted_bgl:.0f} mg/dL "
+                                 f"({reading.effective_glucose_level or 'unclassified'})."),
+                    context={
+                        "patient_name": patient.full_name,
+                        "acetone_ppm": acetone_ppm,
+                        "predicted_bgl": predicted_bgl,
+                        "glucose_level": reading.effective_glucose_level,
+                        "needs_review": reading.effective_glucose_level in READINGS_NEEDING_REVIEW,
+                    })
     await socket_manager.broadcast_reading(patient.medical_personnel_id, payload)
     return build_reading_result(
         reading, patient.full_name, acetone_ppm, level, color, suggestion
@@ -338,7 +365,8 @@ def get_patient_latest_reading(
 def delete_reading(
     reading_id: int,
     db: Session = Depends(get_db),
-    current=Depends(get_current_medical)
+    current=Depends(get_current_medical),
+    request: Request = None,
 ):
     reading = db.query(models.Reading).filter(models.Reading.id == reading_id).first()
     if not reading:
@@ -349,6 +377,9 @@ def delete_reading(
     ).first()
     if not owner:
         raise HTTPException(status_code=404, detail="Reading not found.")
+    taken_at = reading.taken_at
     db.delete(reading)
     db.commit()
+    record_activity(db, actor=current, action="Delete", module="Readings", patient_id=owner.id, request=request,
+                    description=f"Deleted reading #{reading_id} ({taken_at:%Y-%m-%d %H:%M} UTC) for {owner.full_name}.")
     return {"message": "Reading deleted successfully."}

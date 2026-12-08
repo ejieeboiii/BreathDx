@@ -1,22 +1,31 @@
-import secrets
-import string
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from typing import List
 from database import get_db
 from auth import get_current_medical, get_current_patient, hash_password
+from audit import record_activity
+from email_service import send_email
+import account_security as security
+import email_templates
 import models, schemas
 
 router = APIRouter()
 
+def _email_temporary_password(patient, password: str, provider, reset: bool) -> bool:
+    provider_name = getattr(provider, "full_name", None) or "Your healthcare provider"
+    return send_email(patient.email, *email_templates.temporary_credentials_email(
+        patient.full_name, patient.email, password, provider_name, security.TEMP_PASSWORD_HOURS, reset=reset))
+
+
 # ─── ADD PATIENT (Medical only) ───────────────────────────────────────────────
-@router.post("/", response_model=schemas.PatientResponse)
+@router.post("/", response_model=schemas.PatientCreatedResponse)
 def add_patient(
     data: schemas.PatientCreate,
     db: Session = Depends(get_db),
-    current=Depends(get_current_medical)
+    current=Depends(get_current_medical),
+    request: Request = None,
 ):
     full_name = ' '.join(data.full_name.split())
     if not full_name:
@@ -36,10 +45,14 @@ def add_patient(
         conflicts.append('This email is already registered. Use a different email address.')
     if conflicts:
         raise HTTPException(status_code=409, detail=' '.join(conflicts))
+    # Always a server-generated temporary password; the patient must replace it at first sign-in.
+    temporary_password = security.generate_temporary_password()
     patient = models.Patient(
         full_name=full_name,
         email=email,
-        hashed_password=hash_password(data.password),
+        hashed_password=hash_password(temporary_password),
+        must_change_password=True,
+        temp_password_expires_at=security.temporary_password_expiry(),
         age=data.age,
         gender=data.gender,
         contact=data.contact,
@@ -55,6 +68,13 @@ def add_patient(
             raise HTTPException(status_code=409, detail='This email is already registered. Use a different email address.')
         raise HTTPException(status_code=409, detail='Unable to save this patient. Refresh your patient list and try again.')
     db.refresh(patient)
+    email_sent = _email_temporary_password(patient, temporary_password, current, reset=False)
+    record_activity(db, actor=current, action="Create", module="Patients", patient_id=patient.id, request=request,
+                    description=f"Registered patient {patient.full_name} (#{patient.id}, {patient.email}); temporary "
+                                f"password {'emailed' if email_sent else 'NOT emailed (delivery failed)'}.")
+    # Returned once to the provider as a fallback in case the email does not arrive.
+    patient.temporary_password = temporary_password
+    patient.email_sent = email_sent
     return patient
 
 # ─── GET ALL PATIENTS (Medical only) ─────────────────────────────────────────
@@ -79,11 +99,6 @@ def get_patient(
         raise HTTPException(status_code=404, detail="Patient not found.")
     return patient
 
-def _generate_temp_password(length: int = 10) -> str:
-    alphabet = string.ascii_letters + string.digits
-    return ''.join(secrets.choice(alphabet) for _ in range(length))
-
-
 # ─── RESET PATIENT PASSWORD (Medical only) ─────────────────────────────────────
 @router.post("/{patient_id}/reset-password", response_model=schemas.PatientCredentialsOnce)
 def reset_patient_password(
@@ -91,6 +106,7 @@ def reset_patient_password(
     data: schemas.PatientResetPassword = schemas.PatientResetPassword(),
     db: Session = Depends(get_db),
     current=Depends(get_current_medical),
+    request: Request = None,
 ):
     patient = db.query(models.Patient).filter(
         models.Patient.id == patient_id,
@@ -100,17 +116,29 @@ def reset_patient_password(
         raise HTTPException(status_code=404, detail="Patient not found.")
 
     raw = (data.new_password or "").strip()
-    new_password = raw if raw else _generate_temp_password()
+    new_password = raw if raw else security.generate_temporary_password()
     if len(new_password) < 6:
         raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
 
+    # Any password set by a provider is temporary: the patient must replace it at next sign-in.
     patient.hashed_password = hash_password(new_password)
+    patient.must_change_password = True
+    patient.temp_password_expires_at = security.temporary_password_expiry()
+    security.invalidate_tokens(db, patient, security.RESET_PASSWORD)
     db.commit()
+    email_sent = _email_temporary_password(patient, new_password, current, reset=True)
+    record_activity(db, actor=current, action="Reset Password", module="Patients", patient_id=patient.id, request=request,
+                    description=f"Reset the password for patient {patient.full_name} (#{patient.id}); temporary password "
+                                f"{'emailed' if email_sent else 'NOT emailed (delivery failed)'}.")
 
     return schemas.PatientCredentialsOnce(
         email=patient.email,
         temporary_password=new_password,
-        message="Share these credentials securely with the patient. They will not be shown again.",
+        email_sent=email_sent,
+        message=("The temporary password was emailed to the patient. They must change it at next sign-in."
+                 if email_sent else
+                 "The email could not be sent. Share these credentials securely with the patient; "
+                 "they must change the password at next sign-in."),
     )
 
 
@@ -119,7 +147,8 @@ def reset_patient_password(
 def delete_patient(
     patient_id: int,
     db: Session = Depends(get_db),
-    current=Depends(get_current_medical)
+    current=Depends(get_current_medical),
+    request: Request = None,
 ):
     patient = db.query(models.Patient).filter(
         models.Patient.id == patient_id,
@@ -127,9 +156,12 @@ def delete_patient(
     ).first()
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found.")
+    full_name = patient.full_name
     db.delete(patient)
     db.commit()
-    return {"message": f"Patient '{patient.full_name}' deleted successfully."}
+    record_activity(db, actor=current, action="Delete", module="Patients", patient_id=patient_id,
+                    request=request, description=f"Deleted patient {full_name} (#{patient_id}).")
+    return {"message": f"Patient '{full_name}' deleted successfully."}
 
 # ─── GET OWN PROFILE (Patient only) ──────────────────────────────────────────
 @router.get("/me/profile", response_model=schemas.PatientResponse)

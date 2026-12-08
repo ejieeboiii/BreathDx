@@ -1,12 +1,14 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import NotificationBell from './NotificationBell';
 
 export default function PatientPageHeader({ title, subtitle, icon }) {
   const insets = useSafeAreaInsets();
   return <View style={[styles.header, { paddingTop: Math.max(insets.top, 24) + 12 }]}>
     <View style={styles.copy}><Text style={styles.title}>{title}</Text><Text style={styles.subtitle}>{subtitle}</Text></View>
     <View style={styles.icon}><Ionicons name={icon} size={24} color="#0369a1" /></View>
+    <NotificationBell />
   </View>;
 }
 const styles = StyleSheet.create({

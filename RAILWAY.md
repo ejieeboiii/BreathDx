@@ -24,6 +24,23 @@ database volume, copied patient records, or authentication secrets.
 - Keep one replica and one Uvicorn worker: the current device reservation is held in memory.
 - Enable a Railway HTTPS domain targeting the injected `PORT`.
 
+## Email (verification, temporary passwords, password reset)
+
+Railway blocks outbound SMTP on most plans, so the hosted app sends email through
+the Brevo HTTP API. Create a free Brevo account, verify the sender address under
+*Senders, Domains & Dedicated IPs*, create an API key under *SMTP & API*, then set:
+
+- `BREVO_API_KEY` — the Brevo API key (secret; never commit it).
+- `EMAIL_FROM_ADDRESS` — the verified sender address.
+- `EMAIL_FROM_NAME` — `BreathDx`.
+- `PUBLIC_WEB_URL` — `https://breathdx.up.railway.app/admin` (base of emailed links and logo).
+- `PUBLIC_PATIENT_APP_URL` — `https://breathdx-mobile.up.railway.app`.
+
+Without `BREVO_API_KEY` (or `SMTP_HOST`) nothing is delivered, and the hosted app
+deliberately does not write email contents to its logs. Optional tuning:
+`BREATHDX_VERIFY_EMAIL_HOURS` (24), `BREATHDX_RESET_PASSWORD_MINUTES` (30),
+`BREATHDX_TEMP_PASSWORD_HOURS` (72), `BREATHDX_SCAN_REMINDER_DAYS` (7).
+
 Do not set the optional local reading-sync configuration on this service.
 The cloud database starts empty; local users and records are not uploaded.
 Register a provider in the admin app, then create patient accounts there.

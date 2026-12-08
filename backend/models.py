@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum
+from sqlalchemy import Boolean, Column, Integer, String, Float, DateTime, ForeignKey, Enum
 
 from sqlalchemy.orm import relationship
 
@@ -42,6 +42,11 @@ class MedicalPersonnel(Base):
 
     created_at = Column(DateTime, default=datetime.utcnow)
 
+    # Self-registered providers must confirm their email before signing in.
+    email_verified = Column(Boolean, nullable=False, default=False)
+
+    email_verified_at = Column(DateTime(timezone=True), nullable=True)
+
 
 
     patients = relationship("Patient", back_populates="medical_personnel")
@@ -77,6 +82,11 @@ class Patient(Base):
     medical_personnel_id = Column(Integer, ForeignKey("medical_personnel.id"), nullable=False)
 
     created_at = Column(DateTime, default=datetime.utcnow)
+
+    # Accounts created by a provider start with an emailed temporary password that must be changed.
+    must_change_password = Column(Boolean, nullable=False, default=False)
+
+    temp_password_expires_at = Column(DateTime(timezone=True), nullable=True)
 
 
 
@@ -126,3 +136,56 @@ class Reading(Base):
 
 
     patient = relationship("Patient", back_populates="readings")
+
+
+# ─── ACTIVITY LOG (append-only audit trail) ──────────────────────────────────
+class ActivityLog(Base):
+    __tablename__ = "activity_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    # No foreign keys: entries must survive deletion of the users they describe.
+    actor_id = Column(Integer, nullable=True)
+    actor_role = Column(String, nullable=False)  # medical | patient | device | system
+    actor_name = Column(String, nullable=False)
+    action = Column(String, nullable=False, index=True)
+    module = Column(String, nullable=False, index=True)
+    description = Column(String, nullable=False)
+    status = Column(String, nullable=False, default="Success")
+    # Provider whose audit view includes this entry (their own and their patients' activity).
+    medical_personnel_id = Column(Integer, nullable=True, index=True)
+    patient_id = Column(Integer, nullable=True, index=True)
+    ip_address = Column(String, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+
+
+# ─── EMAIL TOKEN (verification and password-reset links) ─────────────────────
+class EmailToken(Base):
+    __tablename__ = "email_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_role = Column(String, nullable=False)  # medical | patient
+    user_id = Column(Integer, nullable=False, index=True)
+    purpose = Column(String, nullable=False)  # verify_email | reset_password
+    # Only a SHA-256 hash is stored; the raw token exists only in the emailed link.
+    token_hash = Column(String, nullable=False, unique=True, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    used_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
+# ─── NOTIFICATION ─────────────────────────────────────────────────────────────
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    recipient_role = Column(String, nullable=False, index=True)  # medical | patient
+    recipient_id = Column(Integer, nullable=False, index=True)
+    category = Column(String, nullable=False, index=True)
+    severity = Column(String, nullable=False, default="info")  # info | success | warning
+    title = Column(String, nullable=False)
+    message = Column(String, nullable=False)
+    link = Column(String, nullable=True)
+    is_read = Column(Boolean, nullable=False, default=False, index=True)
+    read_at = Column(DateTime(timezone=True), nullable=True)
+    activity_log_id = Column(Integer, nullable=True)  # the audit entry that triggered it
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)

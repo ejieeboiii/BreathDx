@@ -2,13 +2,19 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import MedicalSidebar from './components/MedicalSidebar';
 import PatientSidebar from './components/PatientSidebar';
+import NotificationProvider from './components/NotificationProvider';
+import { NotificationToasts } from './components/NotificationBell';
 import AuthPage from './pages/AuthPage';
+import VerifyEmail from './pages/VerifyEmail';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 
 // Medical Pages
 import MedicalDashboard from './pages/medical/Dashboard';
 import MedicalPatients from './pages/medical/Patients';
 import MedicalReadings from './pages/medical/Readings';
 import MedicalTrends from './pages/medical/Trends';
+import ActivityLogs from './pages/medical/ActivityLogs';
 
 // Patient Pages
 import PatientDashboard from './pages/patient/Dashboard';
@@ -21,10 +27,13 @@ function MedicalLayout({ children }) {
   if (loading) return <div className="min-h-screen bg-slate-950 flex items-center justify-center"><div className="text-white/30 text-sm">Loading...</div></div>;
   if (!user || role !== 'medical') return <Navigate to="/" replace />;
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-950">
-      <MedicalSidebar />
-      <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
-    </div>
+    <NotificationProvider key={user.id}>
+      <div className="flex h-screen overflow-hidden bg-slate-950">
+        <MedicalSidebar />
+        <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
+      </div>
+      <NotificationToasts />
+    </NotificationProvider>
   );
 }
 
@@ -55,12 +64,17 @@ export default function App() {
         <Routes>
           {/* Public */}
           <Route path="/" element={<PublicRoute><AuthPage /></PublicRoute>} />
+          {/* Opened from emailed links; usable whether or not someone is signed in. */}
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
 
           {/* Medical Personnel Routes */}
           <Route path="/medical/dashboard" element={<MedicalLayout><MedicalDashboard /></MedicalLayout>} />
           <Route path="/medical/patients" element={<MedicalLayout><MedicalPatients /></MedicalLayout>} />
           <Route path="/medical/readings" element={<MedicalLayout><MedicalReadings /></MedicalLayout>} />
           <Route path="/medical/trends" element={<MedicalLayout><MedicalTrends /></MedicalLayout>} />
+          <Route path="/medical/activity-logs" element={<MedicalLayout><ActivityLogs /></MedicalLayout>} />
           <Route path="/medical/livescan" element={<Navigate to="/medical/dashboard" replace />} />
 
           {/* Patient Routes */}

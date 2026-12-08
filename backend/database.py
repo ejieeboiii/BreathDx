@@ -31,6 +31,35 @@ def ensure_reading_glucose_level_column():
             connection.execute(text(ddl))
 
 
+def ensure_account_security_columns():
+    """Add the email-verification and temporary-password columns to existing databases.
+
+    Accounts that existed before email verification are marked verified so nobody is
+    locked out; existing patients are not forced to change their password.
+    """
+    boolean_true = "1"
+    boolean_false = "0"
+    with engine.begin() as connection:
+        if connection.dialect.name == "postgresql":
+            boolean_true, boolean_false = "TRUE", "FALSE"
+        inspector = inspect(connection)
+        wanted = {
+            "medical_personnel": [
+                ("email_verified", f"BOOLEAN NOT NULL DEFAULT {boolean_true}"),
+                ("email_verified_at", "TIMESTAMP NULL"),
+            ],
+            "patients": [
+                ("must_change_password", f"BOOLEAN NOT NULL DEFAULT {boolean_false}"),
+                ("temp_password_expires_at", "TIMESTAMP NULL"),
+            ],
+        }
+        for table, columns in wanted.items():
+            existing = {column["name"] for column in inspector.get_columns(table)}
+            for name, ddl in columns:
+                if name not in existing:
+                    connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+
+
 # Dependency — used in every route to get DB session
 def get_db():
     db = SessionLocal()

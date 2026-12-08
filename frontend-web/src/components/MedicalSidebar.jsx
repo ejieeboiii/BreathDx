@@ -1,12 +1,14 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLogout } from '../hooks/useLogout';
+import NotificationBell from './NotificationBell';
 
 const links = [
   { to: '/medical/dashboard', label: 'Dashboard', icon: 'M3 11l9-8 9 8M5 10v10h14V10' },
   { to: '/medical/patients', label: 'Patients', icon: 'M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m19 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
   { to: '/medical/readings', label: 'Readings', icon: 'M5 4h14v16H5zM8 8h8m-8 4h8' },
   { to: '/medical/trends', label: 'Trends', icon: 'm3 17 6-6 4 4 7-8m-5 0h5v5' },
+  { to: '/medical/activity-logs', label: 'Activity Logs', icon: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4' },
 ];
 
 export default function MedicalSidebar() {
@@ -48,6 +50,7 @@ export default function MedicalSidebar() {
             <span className="hidden md:inline">{link.label}</span>
           </NavLink>
         ))}
+        <NotificationBell />
       </nav>
       <div className="mx-2 mb-5 mt-[60px] flex items-center justify-center gap-2 rounded-[20px] bg-slate-700 py-3 md:ml-[14px] md:mr-[19px] md:justify-between md:px-[15px]">
         <div className="hidden min-w-0 md:block">

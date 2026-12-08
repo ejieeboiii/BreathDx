@@ -4,6 +4,7 @@ import {
   loginProvider,
   registerProvider,
   getProviderMe,
+  logoutSession,
 } from '../utils/api';
 
 const AuthContext = createContext();
@@ -46,12 +47,15 @@ export function AuthProvider({ children }) {
     return applyAuth(res);
   };
 
+  // Registration no longer signs in: the provider must verify their email first.
   const register = async (full_name, email, password) => {
     const res = await registerProvider({ full_name, email, password });
-    return applyAuth(res);
+    return res.data;
   };
 
   const logout = async () => {
+    // Record the sign-out in the audit trail while the token is still valid; never block on it.
+    await logoutSession().catch(() => {});
     try {
       localStorage.removeItem(PROVIDER_TOKEN_KEY);
       localStorage.removeItem(PROVIDER_ROLE_KEY);
