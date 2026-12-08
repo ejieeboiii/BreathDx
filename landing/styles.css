@@ -79,6 +79,12 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.15; margin: 0; }
 .store-btn small { font-weight: 500; font-size: .7rem; opacity: .8; letter-spacing: .02em; }
 .hero-meta { margin: 16px 0 0; font-size: .88rem; color: var(--muted); }
 .hero-meta .dot { margin: 0 6px; }
+@media (max-width: 560px) {
+  .eyebrow { font-size: .74rem; padding: 5px 12px; }
+  .hero-meta span { display: block; }
+  .hero-meta .dot { display: none; }
+  .hero-meta span + span { margin-top: 4px; }
+}
 
 .phones { display: flex; justify-content: center; align-items: flex-end; gap: 0; margin: 46px auto 6px; max-width: 760px; perspective: 1400px; }
 .phone {

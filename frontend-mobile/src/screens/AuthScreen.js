@@ -19,12 +19,6 @@ const C = {
   placeholder: '#94a3b8',
 };
 
-const HIGHLIGHTS = [
-  { title: 'Safe', text: 'Non-invasive', icon: '+', bg: '#e0f2fe', fg: '#0369a1' },
-  { title: 'Real-time', text: 'Live results', icon: '○', bg: '#d1fae5', fg: '#047857' },
-  { title: 'Track', text: 'Your trends', icon: '⌃', bg: '#e0e7ff', fg: '#4338ca' },
-];
-
 function formatAuthError(err) {
   if (err.message === 'Invalid response from server') {
     return 'Login succeeded but server response was unexpected. Check backend is running.';
@@ -43,9 +37,8 @@ function formatAuthError(err) {
 }
 
 export default function AuthScreen({ navigation }) {
-  const { height, width } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const compact = height < 740;
-  const narrow = width < 380;
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -89,20 +82,6 @@ export default function AuthScreen({ navigation }) {
             A <Text style={styles.headlineAccent}>Healthier</Text>{'\n'}Tomorrow
           </Text>
           <Text style={styles.tagline}>Non-invasive diabetes monitoring using breath analysis for a healthier you.</Text>
-        </View>
-
-        <View style={styles.highlights}>
-          {HIGHLIGHTS.map((item) => (
-            <View key={item.title} style={[styles.highlight, narrow && styles.highlightNarrow]}>
-              <View style={[styles.highlightIcon, { backgroundColor: item.bg }]}>
-                <Text style={[styles.highlightIconText, { color: item.fg }]} accessibilityElementsHidden importantForAccessibility="no">{item.icon}</Text>
-              </View>
-              <View style={[styles.flexShrink, narrow && styles.centerText]}>
-                <Text style={[styles.highlightTitle, narrow && styles.centerText]}>{item.title}</Text>
-                <Text style={[styles.highlightText, narrow && styles.centerText]} numberOfLines={1}>{item.text}</Text>
-              </View>
-            </View>
-          ))}
         </View>
 
         <View style={styles.card}>
@@ -158,7 +137,7 @@ export default function AuthScreen({ navigation }) {
           <View style={styles.note}>
             <Text style={styles.noteIcon} accessibilityElementsHidden importantForAccessibility="no">i</Text>
             <Text style={styles.noteText}>
-              Patient accounts are created by your healthcare provider. Sign in with the temporary password emailed to you; you will be asked to set your own password.
+              Your account is created by your healthcare provider. First time? Use the temporary password sent to your email.
             </Text>
           </View>
         </View>
@@ -171,7 +150,6 @@ export default function AuthScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: C.page },
-  flexShrink: { flexShrink: 1 },
   container: { flexGrow: 1, paddingHorizontal: 22, paddingTop: 34, paddingBottom: 28 },
   containerCompact: { paddingTop: 22 },
 
@@ -180,22 +158,13 @@ const styles = StyleSheet.create({
   brandName: { fontSize: 20, fontWeight: '700', color: C.ink, letterSpacing: -0.3 },
   brandSub: { fontSize: 10, fontWeight: '700', color: C.muted, letterSpacing: 2.4, marginTop: 1 },
 
-  intro: { marginTop: 34 },
-  introCompact: { marginTop: 22 },
+  intro: { marginTop: 34, marginBottom: 26 },
+  introCompact: { marginTop: 22, marginBottom: 20 },
   eyebrow: { fontSize: 12, fontWeight: '700', color: C.brandDark, letterSpacing: 3.6 },
   headline: { fontSize: 40, lineHeight: 43, fontWeight: '800', color: C.ink, letterSpacing: -1, marginTop: 10 },
   headlineCompact: { fontSize: 34, lineHeight: 37 },
   headlineAccent: { color: C.brandDark },
   tagline: { fontSize: 15, lineHeight: 23, color: C.text, marginTop: 12 },
-
-  highlights: { flexDirection: 'row', gap: 10, marginTop: 20, marginBottom: 22 },
-  highlight: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  highlightNarrow: { flexDirection: 'column', gap: 6 },
-  centerText: { alignItems: 'center', textAlign: 'center' },
-  highlightIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  highlightIconText: { fontSize: 15, fontWeight: '800' },
-  highlightTitle: { fontSize: 13, fontWeight: '700', color: C.ink },
-  highlightText: { fontSize: 11, color: C.text },
 
   card: {
     backgroundColor: '#fff', borderRadius: 24, borderWidth: 1, borderColor: C.line, padding: 22,
