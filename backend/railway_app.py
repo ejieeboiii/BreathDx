@@ -16,6 +16,9 @@ if not os.environ.get("BREATHDX_DEVICE_TOKEN"):
 # Hosted logs must never contain emailed passwords or links.
 os.environ.setdefault("EMAIL_CONSOLE_SHOW_CONTENT", "0")
 
+# Public landing page (Netlify). Set BREATHDX_LANDING_URL to "" to serve the bundled copy at / instead.
+LANDING_URL = os.environ.get("BREATHDX_LANDING_URL", "https://breathdx.netlify.app/").strip()
+
 from main import app
 
 
@@ -33,7 +36,10 @@ class BrowserApp(StaticFiles):
 @app.middleware("http")
 async def protect_device_endpoints(request, call_next):
     if request.url.path == "/" and request.method in {"GET", "HEAD"}:
-        # The hosted site opens on the landing page (main.py's JSON status stays at /health and /docs).
+        # The public landing page lives on its own domain; send visitors there when it is configured.
+        if LANDING_URL:
+            return RedirectResponse(LANDING_URL, status_code=302)
+        # Otherwise open the bundled copy (main.py's JSON status stays at /health and /docs).
         landing_index = landing_root / "index.html"
         if landing_index.is_file():
             return FileResponse(landing_index, media_type="text/html")

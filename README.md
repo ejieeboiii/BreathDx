@@ -20,7 +20,7 @@ results, trends and health tips.
 | Medical staff web dashboard | https://breathdx.up.railway.app/admin/ |
 | Patient app (browser version) | https://breathdx-mobile.up.railway.app/ |
 | API health check | https://breathdx.up.railway.app/health |
-| Landing page and APK download | https://breathdx.up.railway.app/ (APK: https://breathdx.up.railway.app/downloads/BreathDx-v1.0.0.apk) |
+| Landing page and APK download | https://breathdx.netlify.app/ (APK: https://breathdx.netlify.app/downloads/BreathDx-v1.0.0.apk) |
 
 The test accounts for evaluation are given in the LMS submission (Section V table), not in
 this repository. To create test accounts on your own copy, see
@@ -274,6 +274,15 @@ The hosted system runs on Railway as a single Docker image. It serves the API, t
 dashboard at `/admin/` and the patient browser app at `/mobile/`. A small gateway service
 serves the patient app at its own domain. For setup, environment variables and the upload
 command, see [RAILWAY.md](RAILWAY.md).
+
+The landing page (`landing/`) and the APK download are hosted separately on Netlify at
+https://breathdx.netlify.app/. The Railway site root redirects there (set
+`BREATHDX_LANDING_URL` to change the target, or to an empty value to serve the bundled copy).
+To publish an update, copy the release APK to `landing/downloads/BreathDx-v1.0.0.apk`, then run:
+
+```bash
+npx netlify-cli deploy --prod --dir landing --site breathdx
+```
 
 ## Development team
 
