@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { consumeAuthNotice } from '../utils/authNotice';
+import { resendVerification } from '../utils/api';
 
 export default function AuthPage() {
   const [form, setForm] = useState({ fullName: '', email: '', password: '' });
@@ -10,6 +11,8 @@ export default function AuthPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
+  const [resending, setResending] = useState(false);
   const { login, register } = useAuth();
   const navigate = useNavigate();
 
@@ -30,15 +33,22 @@ export default function AuthPage() {
     e.preventDefault();
     setError('');
     setNotice(null);
+    setUnverifiedEmail('');
     setLoading(true);
     try {
       if (isRegistering) {
-        await register(form.fullName, form.email, form.password);
-      } else {
-        await login(form.email, form.password, 'medical');
+        const result = await register(form.fullName, form.email, form.password);
+        // New accounts must verify their email before the first sign-in.
+        setIsRegistering(false);
+        setForm({ fullName: '', email: form.email, password: '' });
+        setNotice({ type: result.email_sent ? 'info' : 'warning', message: result.message });
+        if (!result.email_sent) setUnverifiedEmail(form.email);
+        return;
       }
+      await login(form.email, form.password, 'medical');
       navigate('/medical/dashboard');
     } catch (err) {
+      if (!isRegistering && err.response?.status === 403) setUnverifiedEmail(form.email);
       const detail = err.response?.data?.detail;
       const message = Array.isArray(detail)
         ? detail.map((item) => item.msg).join(', ')
@@ -48,6 +58,19 @@ export default function AuthPage() {
       setError(message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const resend = async () => {
+    setResending(true);
+    try {
+      const res = await resendVerification(unverifiedEmail);
+      setError('');
+      setNotice({ type: 'info', message: res.data.message });
+    } catch {
+      setError('Could not send the verification email. Please try again shortly.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -117,6 +140,7 @@ export default function AuthPage() {
                     setShowPassword(false);
                     setError('');
                     setNotice(null);
+                    setUnverifiedEmail('');
                   }}
                   className={`rounded-xl py-2.5 text-sm font-medium ${active ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/25' : 'text-slate-600 hover:text-slate-900'}`}
                 >
@@ -145,6 +169,11 @@ export default function AuthPage() {
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
+              {isRegistering ? (
+                <p className="mt-2 text-xs text-slate-500">At least 8 characters, including a letter and a number.</p>
+              ) : (
+                <Link to="/forgot-password" className="mt-2 inline-block text-xs font-semibold text-sky-700 hover:underline">Forgot password?</Link>
+              )}
             </div>
 
             {notice && (
@@ -153,7 +182,9 @@ export default function AuthPage() {
                 className={`rounded-xl px-4 py-3 text-sm border ${
                   notice.type === 'success'
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800'
-                    : 'bg-amber-500/10 border-amber-500/30 text-amber-800'
+                    : notice.type === 'info'
+                      ? 'bg-sky-500/10 border-sky-500/30 text-sky-800'
+                      : 'bg-amber-500/10 border-amber-500/30 text-amber-800'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -174,6 +205,13 @@ export default function AuthPage() {
               <div role="alert" className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-700 text-sm">
                 {error}
               </div>
+            )}
+
+            {unverifiedEmail && (
+              <button type="button" onClick={resend} disabled={resending}
+                className="w-full rounded-xl border border-sky-200 bg-sky-50 py-2.5 text-sm font-semibold text-sky-800 hover:bg-sky-100 disabled:opacity-50">
+                {resending ? 'Sending…' : 'Resend verification email'}
+              </button>
             )}
 
             <button

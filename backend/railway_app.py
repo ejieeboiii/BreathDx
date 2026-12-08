@@ -12,6 +12,9 @@ if not os.environ.get("BREATHDX_SECRET_KEY") or len(os.environ["BREATHDX_SECRET_
 if not os.environ.get("BREATHDX_DEVICE_TOKEN"):
     raise RuntimeError("Set BREATHDX_DEVICE_TOKEN for the ESP32 connection")
 
+# Hosted logs must never contain emailed passwords or links.
+os.environ.setdefault("EMAIL_CONSOLE_SHOW_CONTENT", "0")
+
 from main import app
 
 

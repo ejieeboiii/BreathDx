@@ -38,7 +38,7 @@ export default function PatientDetailModal({ patient, onClose, onPasswordReset }
     try {
       const body = newPassword.trim() ? { new_password: newPassword.trim() } : {};
       const res = await resetPatientPassword(patient.id, body);
-      setCredentials({ email: res.data.email, password: res.data.temporary_password });
+      setCredentials({ email: res.data.email, password: res.data.temporary_password, message: res.data.message, emailSent: res.data.email_sent });
       setNewPassword('');
       setResetMode(false);
       onPasswordReset?.();
@@ -76,7 +76,8 @@ export default function PatientDetailModal({ patient, onClose, onPasswordReset }
             <PatientCredentialsBanner
               email={credentials.email}
               password={credentials.password}
-              title="New temporary password"
+              title={credentials.emailSent ? 'New temporary password emailed to the patient' : 'New temporary password (email not sent)'}
+              note={credentials.message}
               onDismiss={() => setCredentials(null)}
             />
             </div>

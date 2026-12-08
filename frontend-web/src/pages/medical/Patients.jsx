@@ -21,8 +21,7 @@ export default function Patients() {
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState({ full_name: '', email: '', password: '', age: '', gender: 'Male', contact: '', is_diabetic: 'Unknown' });
+  const [form, setForm] = useState({ full_name: '', email: '', age: '', gender: 'Male', contact: '', is_diabetic: 'Unknown' });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [selectedPatient, setSelectedPatient] = useState(null);
@@ -47,14 +46,13 @@ export default function Patients() {
     e.preventDefault();
     setSubmitting(true);
     setError('');
-    const passwordUsed = form.password;
-    const emailUsed = form.email;
     try {
-      await addPatient({ ...form, age: parseInt(form.age, 10) });
-      setNewAccountCredentials({ email: emailUsed, password: passwordUsed });
-      setForm({ full_name: '', email: '', password: '', age: '', gender: 'Male', contact: '', is_diabetic: 'Unknown' });
+      const res = await addPatient({ ...form, age: parseInt(form.age, 10) });
+      setNewAccountCredentials({
+        email: res.data.email, password: res.data.temporary_password, emailSent: res.data.email_sent,
+      });
+      setForm({ full_name: '', email: '', age: '', gender: 'Male', contact: '', is_diabetic: 'Unknown' });
       setShowForm(false);
-      setShowPassword(false);
       load();
     } catch (err) {
       const detail = err.response?.data?.detail;
@@ -97,7 +95,7 @@ export default function Patients() {
             <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-[30px]">Patients</h1>
             <p className="mt-1 text-[13px] text-slate-600">{patients.length} registered · select a patient for details</p>
           </div>
-          <button onClick={() => { setShowForm(!showForm); setShowPassword(false); }}
+          <button onClick={() => setShowForm(!showForm)}
             className="min-h-11 rounded-2xl bg-sky-600 px-4 text-[13px] font-medium text-white transition-colors hover:bg-sky-700 sm:min-w-[160px]">
             + Add Patient
           </button>
@@ -108,7 +106,12 @@ export default function Patients() {
             <PatientCredentialsBanner
               email={newAccountCredentials.email}
               password={newAccountCredentials.password}
-              title="Patient account created — login credentials"
+              title={newAccountCredentials.emailSent
+                ? 'Patient account created — temporary credentials emailed'
+                : 'Patient account created — email could not be sent'}
+              note={newAccountCredentials.emailSent
+                ? 'A secure temporary password was emailed to the patient. They must change it at first sign-in; it expires in 72 hours. Shown here once as a backup.'
+                : 'Share these temporary credentials with the patient securely. They must change the password at first sign-in.'}
               onDismiss={() => setNewAccountCredentials(null)}
             />
           </div>
@@ -117,29 +120,20 @@ export default function Patients() {
         {showForm && (
           <div className="mb-5 rounded-[20px] border border-[#dbe4ef] bg-white p-5 shadow-sm">
             <h3 className="mb-1 text-[18px] font-semibold">New Patient Account</h3>
-            <p className="mb-4 text-[13px] text-slate-500">Credentials are shown once after you save.</p>
+            <p className="mb-4 text-[13px] text-slate-500">A secure temporary password is generated and emailed to the patient, who must change it at first sign-in.</p>
             <form onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[
                 { name: 'full_name', label: 'Full Name', placeholder: 'Juan Dela Cruz', type: 'text' },
                 { name: 'email', label: 'Email', placeholder: 'patient@email.com', type: 'email' },
-                { name: 'password', label: 'Password', placeholder: 'Set patient password', type: 'password' },
                 { name: 'age', label: 'Age', placeholder: '45', type: 'number' },
                 { name: 'contact', label: 'Contact (Optional)', placeholder: '09XX-XXX-XXXX', type: 'text' },
               ].map((f) => (
                 <div key={f.name}>
                   <label htmlFor={`new-patient-${f.name}`} className="text-xs font-medium uppercase tracking-wider text-slate-600">{f.label}</label>
                   <div className="relative mt-1">
-                  <input id={`new-patient-${f.name}`} name={f.name} type={f.name === 'password' && showPassword ? 'text' : f.type} placeholder={f.placeholder} value={form[f.name]} onChange={handle}
+                  <input id={`new-patient-${f.name}`} name={f.name} type={f.type} placeholder={f.placeholder} value={form[f.name]} onChange={handle}
                     required={f.name !== 'contact'}
-                    className={`w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-[13px] placeholder-slate-500 focus:border-sky-500 focus:outline-none ${f.name === 'password' ? 'pr-20' : ''}`} />
-                  {f.name === 'password' && (
-                    <button type="button" onClick={() => setShowPassword(value => !value)}
-                      aria-label={showPassword ? 'Hide patient password' : 'Show patient password'}
-                      aria-controls="new-patient-password" aria-pressed={showPassword}
-                      className="absolute inset-y-0 right-0 rounded-r-xl px-4 text-xs font-semibold text-sky-700 hover:text-sky-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500">
-                      {showPassword ? 'Hide' : 'Show'}
-                    </button>
-                  )}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-[13px] placeholder-slate-500 focus:border-sky-500 focus:outline-none" />
                   </div>
                 </div>
               ))}
@@ -163,7 +157,7 @@ export default function Patients() {
                   className="rounded-xl bg-sky-600 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-sky-700 disabled:opacity-50">
                   {submitting ? 'Saving...' : 'Save Patient'}
                 </button>
-                <button type="button" onClick={() => { setShowForm(false); setShowPassword(false); }}
+                <button type="button" onClick={() => setShowForm(false)}
                   className="rounded-xl px-4 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-100">Cancel</button>
               </div>
             </form>

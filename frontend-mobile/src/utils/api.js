@@ -29,6 +29,10 @@ export const getMe = () => API.get('/auth/medical/me');
 // Patient auth
 export const loginPatient = (data) => API.post('/auth/patient/login', data);
 export const getPatientMe = () => API.get('/auth/patient/me');
+export const logoutSession = () => API.post('/auth/logout');
+export const forgotPassword = (email) => API.post('/auth/forgot-password', { email, role: 'patient' });
+export const changePassword = (currentPassword, newPassword) =>
+  API.post('/auth/change-password', { current_password: currentPassword, new_password: newPassword });
 
 // Patients
 export const getPatients = () => API.get('/patients/');
@@ -56,5 +60,14 @@ export const getReadingsWebSocketUrl = async ({ patientId }) => {
 };
 
 export const getMyScan = () => API.get('/readings/my/scan');
+
+// Notifications
+export const getNotifications = (params) => API.get('/notifications/', { params });
+export const markNotificationRead = (id) => API.post(`/notifications/${id}/read`);
+export const markNotificationUnread = (id) => API.post(`/notifications/${id}/unread`);
+export const markAllNotificationsRead = () => API.post('/notifications/read-all');
+// The token is sent as the first message (see NotificationContext), never in the URL.
+export const getNotificationsWebSocketUrl = () => `${toWsBase(getApiBaseUrl())}/notifications/ws`;
+export const getAuthToken = () => AsyncStorage.getItem('token');
 export const startMyScan = () => API.post('/readings/my/scan/start');
 export const stopMyScan = () => API.post('/readings/my/scan/stop');

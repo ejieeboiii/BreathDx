@@ -43,6 +43,37 @@ def get_medical_from_token(token: str, db: Session) -> models.MedicalPersonnel:
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired token.")
 
+PASSWORD_CHANGE_REQUIRED = "Password change required. Set a new password to continue."
+
+
+def require_password_changed(user):
+    """Accounts on a temporary password may only change it, view their profile, or sign out."""
+    if getattr(user, "must_change_password", False):
+        raise HTTPException(status_code=403, detail=PASSWORD_CHANGE_REQUIRED)
+    return user
+
+
+def get_user_from_token(token: str, db: Session, allow_password_change_pending: bool = False):
+    """Return the MedicalPersonnel or Patient a token belongs to, whatever the role."""
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Invalid or expired token.")
+    model = {"medical": models.MedicalPersonnel, "patient": models.Patient}.get(payload.get("role"))
+    user = model and db.query(model).filter(model.id == payload.get("user_id")).first()
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid token.")
+    return user if allow_password_change_pending else require_password_changed(user)
+
+
+def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    return get_user_from_token(token, db)
+
+
+def get_current_user_allow_pending(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    """For the few routes a user with a temporary password may still use."""
+    return get_user_from_token(token, db, allow_password_change_pending=True)
+
 # ─── Get Current Medical Personnel ───────────────────────────────────────────
 def get_current_medical(
     token: str = Depends(oauth2_scheme),
@@ -52,6 +83,13 @@ def get_current_medical(
 
 # ─── Get Current Patient ──────────────────────────────────────────────────────
 def get_current_patient(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+) -> models.Patient:
+    return require_password_changed(get_current_patient_allow_pending(token, db))
+
+
+def get_current_patient_allow_pending(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db)
 ) -> models.Patient:

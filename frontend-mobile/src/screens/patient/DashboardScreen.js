@@ -7,6 +7,7 @@ import { getMyReadings, getMyLatestReading } from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 import { useLogout } from '../../hooks/useLogout';
 import { usePatientScan } from '../../context/ScanContext';
+import NotificationBell from '../../components/NotificationBell';
 import { computeSevenDayAvg, computeTrend, getWellnessTips } from '../../utils/monitoring';
 
 const bands = { Normal: ['Normal band', '#047857', '#ecfdf5'], 'Pre-Diabetic': ['Elevated band', '#b45309', '#fffbeb'], Diabetic: ['High band', '#be123c', '#fff1f2'] };
@@ -47,6 +48,7 @@ export default function PatientDashboardScreen() {
       <View style={styles.headingRow}>
         <View style={{ flex: 1 }}><Text style={styles.greeting}>Good day, {user?.full_name?.split(' ')[0] || 'there'} 👋</Text>
           <Text style={styles.subtitle}>Your personal health monitoring overview</Text></View>
+        <NotificationBell dark />
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Logout" disabled={loggingOut} onPress={handleLogout} style={styles.logout}><Ionicons name="log-out-outline" size={21} color="#bae6fd" /></TouchableOpacity>
       </View>
       {armed && <TouchableOpacity accessibilityRole="button" onPress={open} style={styles.activeScan}><Ionicons name="radio-outline" color="#0284c7" size={18} /><Text style={styles.activeText}>Scan in progress · tap to view</Text></TouchableOpacity>}

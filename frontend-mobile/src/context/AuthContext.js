@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   loginPatient,
   getPatientMe,
+  logoutSession,
 } from '../utils/api';
 
 const AuthContext = createContext();
@@ -48,12 +49,21 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  // Re-read the profile, e.g. after the first-login password change.
+  const refreshUser = async () => {
+    const res = await getPatientMe();
+    setUser(res.data);
+    return res.data;
+  };
+
   const login = async (email, password) => {
     const res = await loginPatient({ email, password });
     return applyAuthResponse(res.data);
   };
 
   const logout = async () => {
+    // Record the sign-out in the audit trail while the token is still valid; never block on it.
+    await logoutSession().catch(() => {});
     try {
       await AsyncStorage.multiRemove(['token', 'role']);
     } catch (err) {
@@ -71,7 +81,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, doctor: user, role, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, doctor: user, role, login, logout, loading, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

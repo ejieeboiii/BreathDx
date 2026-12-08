@@ -31,6 +31,15 @@ API.interceptors.request.use((config) => {
 export const registerProvider = (data) => API.post('/auth/medical/register', data);
 export const loginProvider = (data) => API.post('/auth/medical/login', data);
 export const getProviderMe = () => API.get('/auth/medical/me');
+export const logoutSession = () => API.post('/auth/logout');
+
+// Account email flows (public)
+export const verifyEmail = (token) => API.post('/auth/verify-email', { token });
+export const resendVerification = (email) => API.post('/auth/resend-verification', { email });
+export const forgotPassword = (email, role = 'medical') => API.post('/auth/forgot-password', { email, role });
+export const resetPassword = (token, newPassword) => API.post('/auth/reset-password', { token, new_password: newPassword });
+export const changePassword = (currentPassword, newPassword) =>
+  API.post('/auth/change-password', { current_password: currentPassword, new_password: newPassword });
 
 // Patient auth
 export const loginPatient = (data) => API.post('/auth/patient/login', data);
@@ -53,6 +62,18 @@ export const startListener = (patientId) =>
   API.post('/readings/listener/start', { patient_id: patientId });
 export const stopListener = () => API.post('/readings/listener/stop');
 export const deleteReading = (id) => API.delete(`/readings/${id}`);
+
+// Activity logs (provider, read-only)
+export const getActivityLogs = (params) => API.get('/activity-logs/', { params });
+export const getActivityLogFilters = () => API.get('/activity-logs/filters');
+
+// Notifications (both roles)
+export const getNotifications = (params) => API.get('/notifications/', { params });
+export const markNotificationRead = (id) => API.post(`/notifications/${id}/read`);
+export const markNotificationUnread = (id) => API.post(`/notifications/${id}/unread`);
+export const markAllNotificationsRead = () => API.post('/notifications/read-all');
+// The token is sent as the first message (see NotificationProvider), never in the URL.
+export const getNotificationsWebSocketUrl = () => `${getWebSocketBase()}/notifications/ws`;
 
 // Readings (patient)
 export const getMyReadings = () => API.get('/readings/my');

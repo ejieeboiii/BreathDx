@@ -24,7 +24,7 @@ function formatAuthError(err) {
   return 'Something went wrong. Try again.';
 }
 
-export default function AuthScreen() {
+export default function AuthScreen({ navigation }) {
   const { height } = useWindowDimensions();
   const compact = height < 740;
   const [form, setForm] = useState({ email: '', password: '' });
@@ -93,6 +93,9 @@ export default function AuthScreen() {
               value={form.password}
               onChangeText={(v) => handle('password', v)}
             />
+            <TouchableOpacity accessibilityRole="link" onPress={() => navigation.navigate('ForgotPassword')} style={styles.forgot}>
+              <Text style={styles.forgotText}>Forgot password?</Text>
+            </TouchableOpacity>
           </View>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -101,7 +104,7 @@ export default function AuthScreen() {
             {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>{buttonLabel}</Text>}
           </TouchableOpacity>
           <Text style={styles.patientNote}>
-            Patient accounts are created by your healthcare provider. Use the credentials they gave you.
+            Patient accounts are created by your healthcare provider. Sign in with the temporary password emailed to you; you will be asked to set your own password.
           </Text>
         </View>
 
@@ -133,4 +136,6 @@ const styles = StyleSheet.create({
   error: { color: '#b42336', fontSize: 13, marginBottom: 12, backgroundColor: '#fff0f1', padding: 12, borderRadius: 10 },
   btn: { backgroundColor: '#1d5fd0', borderRadius: 20, paddingVertical: 17, alignItems: 'center', marginTop: 4, shadowColor: '#164b9f', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.2, shadowRadius: 12, elevation: 5 },
   btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  forgot: { alignSelf: 'flex-end', paddingVertical: 8, marginTop: 4 },
+  forgotText: { color: '#1d5fd0', fontSize: 13, fontWeight: '600' },
 });
