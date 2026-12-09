@@ -192,6 +192,7 @@ details p { margin: 8px 0 0; color: var(--muted); }
 /* Team */
 .member { text-align: center; }
 .avatar { display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; margin-bottom: 14px; background: linear-gradient(145deg, #0ba6de, #0369a1); color: #fff; font-weight: 800; font-size: 1.25rem; box-shadow: 0 10px 22px -10px rgba(3,105,161,.8); }
+.avatar.photo { display: block; margin-inline: auto; margin-bottom: 14px; object-fit: cover; border: 3px solid #fff; padding: 0; }
 .role { color: var(--brand-dark) !important; font-weight: 700; margin-bottom: 8px !important; }
 
 /* CTA */
