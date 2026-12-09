@@ -15,3 +15,20 @@ test('population trend averages tests per calendar day instead of connecting dif
     { date: '2026-11-02', ppm: 2, tests: 2 },
   ]);
 });
+
+test('tests per day include empty days and status breakdown counts every reading once', async () => {
+  const { dailyTestCounts, statusBreakdown } = await import('./analytics.js');
+  const now = new Date(2026, 10, 3, 12);
+  const counts = dailyTestCounts([
+    { taken_at: new Date(2026, 10, 3, 8).toISOString() }, { taken_at: new Date(2026, 10, 3, 9).toISOString() },
+    { taken_at: new Date(2026, 10, 1, 9).toISOString() }, { taken_at: 'invalid' },
+  ], 3, now);
+  assert.deepEqual(counts.map((d) => d.tests), [1, 0, 2]);
+  const breakdown = statusBreakdown([
+    { glucose_level: 'Normal' }, { glucose_level: 'Normal' }, { glucose_level: 'Danger - Low' },
+    { glucose_level: 'Danger - High' }, { glucose_level: null },
+  ]);
+  const by = Object.fromEntries(breakdown.map((r) => [r.key, r.count]));
+  assert.equal(by.Normal, 2); assert.equal(by.Low, 1); assert.equal(by['Danger - High'], 1); assert.equal(by.Unavailable, 1);
+  assert.equal(breakdown.reduce((sum, r) => sum + r.count, 0), 5);
+});
