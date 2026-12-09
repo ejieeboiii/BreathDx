@@ -81,7 +81,14 @@
       video.src = config.demoVideoUrl;
       video.controls = true;
       video.preload = 'metadata';
+      video.playsInline = true;
+      video.poster = 'images/demo-poster.jpg';
+      video.setAttribute('aria-label', 'BreathDx system demo video');
       demoSlot.appendChild(video);
+      var credit = document.createElement('p');
+      credit.className = 'video-credit';
+      credit.textContent = 'Voiceover: ElevenLabs (elevenlabs.io)';
+      demoSlot.appendChild(credit);
     }
     var link = document.createElement('a');
     link.className = 'btn ghost';

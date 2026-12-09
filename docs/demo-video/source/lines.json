@@ -1,0 +1,21 @@
+[
+ ["s01","What if checking your diabetes risk was as easy as breathing?"],
+ ["s02","No needles. No finger-pricks. Just one breath."],
+ ["s03","Meet BreathDx — a non-invasive diabetes monitoring system that uses breath analysis."],
+ ["s04","A small breath device measures the acetone in your breath. BreathDx turns it into an estimated glucose level, in seconds."],
+ ["s05","Medical staff create an account, and verify their email before signing in."],
+ ["s06","The dashboard shows every patient at a glance — latest results, and who needs review."],
+ ["s07","Adding a patient takes seconds. BreathDx emails them a secure temporary password."],
+ ["s08","The patient signs in on the BreathDx app, and sets their own password on first login."],
+ ["s09a","To take a scan, the patient taps Start my scan..."],
+ ["s09b","...and breathes out steadily into the BreathDx device, for about six seconds."],
+ ["s09c","The device sends the reading securely to BreathDx..."],
+ ["s10","...and the result arrives in real time: acetone level, estimated glucose, and a health suggestion."],
+ ["s11","Patients can follow every result, see their trend over thirty days, and get tips based on their latest reading."],
+ ["s12","Medical staff review all readings and trends, to spot changes early."],
+ ["s13","Real-time notifications alert them to new results, missed scans, and security events."],
+ ["s14","And every action is recorded in a tamper-proof activity log."],
+ ["s15","With email verification, temporary passwords, and secure reset links, accounts stay protected."],
+ ["s16","BreathDx. Breathe today... a healthier tomorrow."],
+ ["s17","Download the Android app at BreathDx dot netlify dot app."]
+]

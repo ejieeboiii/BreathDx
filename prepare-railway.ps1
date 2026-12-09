@@ -16,7 +16,9 @@ foreach ($folder in @('frontend-web', 'frontend-mobile')) {
         ForEach-Object { "$folder/" + $_.Name }
 }
 foreach ($folder in @('frontend-web/src', 'frontend-web/public', 'frontend-mobile/src', 'frontend-mobile/assets', 'landing')) {
+    # The demo video (.mp4) is only hosted on Netlify; the Railway site root redirects there.
     $files += Get-ChildItem (Join-Path $projectRoot $folder) -Recurse -File |
+        Where-Object { $_.Extension -ne '.mp4' } |
         ForEach-Object { $_.FullName.Substring($projectRoot.Length + 1) }
 }
 foreach ($relative in ($files | Select-Object -Unique)) {
