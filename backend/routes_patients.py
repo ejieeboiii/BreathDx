@@ -70,7 +70,7 @@ def add_patient(
     db.refresh(patient)
     email_sent = _email_temporary_password(patient, temporary_password, current, reset=False)
     record_activity(db, actor=current, action="Create", module="Patients", patient_id=patient.id, request=request,
-                    description=f"Registered patient {patient.full_name} (#{patient.id}, {patient.email}); temporary "
+                    description=f"Registered patient {patient.full_name} ({patient.email}); temporary "
                                 f"password {'emailed' if email_sent else 'NOT emailed (delivery failed)'}.")
     # Returned once to the provider as a fallback in case the email does not arrive.
     patient.temporary_password = temporary_password
@@ -128,7 +128,7 @@ def reset_patient_password(
     db.commit()
     email_sent = _email_temporary_password(patient, new_password, current, reset=True)
     record_activity(db, actor=current, action="Reset Password", module="Patients", patient_id=patient.id, request=request,
-                    description=f"Reset the password for patient {patient.full_name} (#{patient.id}); temporary password "
+                    description=f"Reset the password for patient {patient.full_name}; temporary password "
                                 f"{'emailed' if email_sent else 'NOT emailed (delivery failed)'}.")
 
     return schemas.PatientCredentialsOnce(
@@ -160,7 +160,7 @@ def delete_patient(
     db.delete(patient)
     db.commit()
     record_activity(db, actor=current, action="Delete", module="Patients", patient_id=patient_id,
-                    request=request, description=f"Deleted patient {full_name} (#{patient_id}).")
+                    request=request, description=f"Deleted patient {full_name}.")
     return {"message": f"Patient '{full_name}' deleted successfully."}
 
 # ─── GET OWN PROFILE (Patient only) ──────────────────────────────────────────

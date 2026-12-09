@@ -115,7 +115,7 @@ def start_listener(
     if not listener_session.arm_listener(current.id, patient.id, patient.full_name):
         raise HTTPException(status_code=409, detail="The device already has an active scan. Finish or stop it before selecting another patient.")
     record_activity(db, actor=current, action="Start Scan", module="Breath Scan", patient_id=patient.id,
-                    request=request, description=f"Reserved the breath sensor for {patient.full_name} (#{patient.id}).")
+                    request=request, description=f"Reserved the breath sensor for {patient.full_name}.")
     return {
         "armed": True,
         "patient_id": patient.id,
@@ -248,7 +248,7 @@ async def receive_sensor_data(data: schemas.SensorData, db: Session = Depends(ge
     record_activity(db, action="Record Reading", module="Readings",
                     actor_role="device", actor_name="BreathDx sensor",
                     medical_personnel_id=patient.medical_personnel_id, patient_id=patient.id,
-                    description=(f"Breath reading #{reading.id} saved for {patient.full_name}: "
+                    description=(f"Breath reading saved for {patient.full_name}: "
                                  f"{acetone_ppm:.2f} ppm acetone, estimated glucose {predicted_bgl:.0f} mg/dL "
                                  f"({reading.effective_glucose_level or 'unclassified'})."),
                     context={
@@ -381,5 +381,5 @@ def delete_reading(
     db.delete(reading)
     db.commit()
     record_activity(db, actor=current, action="Delete", module="Readings", patient_id=owner.id, request=request,
-                    description=f"Deleted reading #{reading_id} ({taken_at:%Y-%m-%d %H:%M} UTC) for {owner.full_name}.")
+                    description=f"Deleted a reading ({taken_at:%Y-%m-%d %H:%M} UTC) for {owner.full_name}.")
     return {"message": "Reading deleted successfully."}

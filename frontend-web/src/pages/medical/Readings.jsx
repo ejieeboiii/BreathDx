@@ -54,7 +54,7 @@ export default function Readings() {
     } catch { setError('Unable to delete or refresh this report. Please try again.'); }
   };
 
-  const patientName = (id) => patients.find(p => p.id === id)?.full_name || `Patient #${id}`;
+  const patientName = (id) => patients.find(p => p.id === id)?.full_name || 'Unknown patient';
 
   if (loading) return <div className="grid min-h-full place-items-center bg-[#eef3f8]"><div className="text-sm text-slate-600">Loading...</div></div>;
 
@@ -70,12 +70,12 @@ export default function Readings() {
         <section aria-label="Report filters" className="mb-6 rounded-[20px] border border-[#dbe4ef] bg-white p-4 shadow-sm">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <label className="text-xs font-medium text-slate-600">Search patients
-              <input type="search" value={search} onChange={updateFilter(setSearch)} placeholder="Search by patient name or Patient ID..." className={inputClass} />
+              <input type="search" value={search} onChange={updateFilter(setSearch)} placeholder="Search by patient name..." className={inputClass} />
             </label>
             <label className="text-xs font-medium text-slate-600">Patient
               <select value={selected} onChange={updateFilter(setSelected)} className={inputClass}>
                 <option value="all">All Patients</option>
-                {patients.map(p => <option key={p.id} value={String(p.id)}>{p.full_name} (#{p.id})</option>)}
+                {patients.map(p => <option key={p.id} value={String(p.id)}>{p.full_name}</option>)}
               </select>
             </label>
             <label className="text-xs font-medium text-slate-600">Reading status
@@ -127,7 +127,7 @@ export default function Readings() {
               <table className="w-full min-w-[1000px] whitespace-nowrap text-left">
                 <thead>
                   <tr className="border-b border-slate-200 bg-[#f5f7fa]">
-                    {['Patient ID', 'Patient Name', 'Estimated Glucose (mg/dL)', 'Reading Status', 'Breath Acetone (ppm)', 'Test Date & Time', 'Actions'].map(h => (
+                    {['Patient Name', 'Estimated Glucose (mg/dL)', 'Reading Status', 'Breath Acetone (ppm)', 'Test Date & Time', 'Actions'].map(h => (
                       <th key={h} scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{h}</th>
                     ))}
                   </tr>
@@ -135,7 +135,6 @@ export default function Readings() {
                 <tbody>
                   {visibleReadings.map((r) => (
                     <tr key={r.id} className="h-12 border-b border-slate-200 text-[13px] transition-colors last:border-b-0 hover:bg-slate-50">
-                      <td className="px-4 text-slate-500">{r.patient_id}</td>
                       <td className="px-4 text-slate-700">{patientName(r.patient_id)}</td>
                       <td className="px-4 font-medium">
                         {(r.estimated_glucose_mg_dl ?? r.predicted_bgl) != null

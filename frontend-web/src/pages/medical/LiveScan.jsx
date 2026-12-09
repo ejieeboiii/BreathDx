@@ -88,7 +88,7 @@ export default function LiveScan() {
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const nameForPatientId = (patientId) =>
-    patients.find((p) => p.id == patientId)?.full_name || `Patient #${patientId}`;
+    patients.find((p) => p.id == patientId)?.full_name || 'Unknown patient';
 
   const mapReadingToResult = (reading, originMessage = 'Received from ESP32 listener') => ({
     patient_name: nameForPatientId(reading.patient_id),

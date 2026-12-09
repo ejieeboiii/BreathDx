@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react';
 import { getActivityLogs, getActivityLogFilters } from '../../utils/api';
 import TablePagination from '../../components/TablePagination';
 
+// Older log entries mention internal record numbers, e.g. "Jeng Medina (#3, …)" or "reading #12".
+// Hide them on screen; the stored audit records stay unchanged.
+const hideIds = (text) => (text || '')
+  .replace(/ \(#\d+\)/g, '')
+  .replace(/\(#\d+, /g, '(')
+  .replace(/\b(reading) #\d+/gi, '$1');
+
 const ROLE_LABELS = { medical: 'Healthcare provider', patient: 'Patient', device: 'Sensor device', system: 'System' };
 const ROLE_STYLES = {
   medical: 'bg-sky-50 text-sky-800 ring-sky-200',
@@ -131,7 +138,6 @@ export default function ActivityLogs() {
                       <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{formatDate(item.created_at)}</td>
                       <td className="px-4 py-3">
                         <p className="font-medium text-slate-800">{item.actor_name}</p>
-                        {item.actor_id != null && <p className="text-xs text-slate-500">ID #{item.actor_id}</p>}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <span className={`rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${ROLE_STYLES[item.actor_role] || ROLE_STYLES.system}`}>
@@ -140,7 +146,7 @@ export default function ActivityLogs() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-slate-700">{item.module}</td>
                       <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-800">{item.action}</td>
-                      <td className="max-w-[520px] px-4 py-3 text-slate-700">{item.description}</td>
+                      <td className="max-w-[520px] px-4 py-3 text-slate-700">{hideIds(item.description)}</td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <span className={`rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${item.status === 'Success'
                           ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-red-50 text-red-800 ring-red-200'}`}>

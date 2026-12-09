@@ -48,7 +48,7 @@ export default function Trends() {
         <label className="block max-w-md text-sm font-medium text-slate-600">Patient
           <select value={selectedPatient} onChange={(event) => setSelectedPatient(event.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3">
             <option value="all">All patients</option>
-            {patients.map(patient => <option key={patient.id} value={String(patient.id)}>{patient.full_name} (#{patient.id})</option>)}
+            {patients.map(patient => <option key={patient.id} value={String(patient.id)}>{patient.full_name}</option>)}
           </select>
         </label>
         <div className="flex flex-wrap gap-2">
