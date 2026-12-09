@@ -1,15 +1,15 @@
 // Presentation only: classifications come from the existing API, never from new thresholds.
 export const GLUCOSE_STATUSES = [
-  { value: 'Low', label: 'Low Estimated Reading' },
-  { value: 'Normal', label: 'Normal-Range Estimate' },
-  { value: 'Borderline', label: 'Borderline Estimated Reading' },
-  { value: 'High', label: 'High Estimated Reading' },
-  { value: 'Danger - High', label: 'Very High Estimated Reading' },
+  { value: 'Low', label: 'Low' },
+  { value: 'Normal', label: 'Normal' },
+  { value: 'Borderline', label: 'Borderline' },
+  { value: 'High', label: 'High' },
+  { value: 'Danger - High', label: 'Very high' },
 ];
 
 export function glucoseLabel(level) {
   return GLUCOSE_STATUSES.find((status) => status.value === level)?.label
-    || (level === 'Danger - Low' ? 'Low Estimated Reading' : level || 'Unavailable');
+    || ({ 'Danger - Low': 'Very low', 'Review required': 'Needs review' }[level] ?? (level || 'Unavailable'));
 }
 
 // Follow-up flags reuse API classifications; they do not establish new clinical thresholds.
@@ -25,7 +25,8 @@ export function localDateKey(value) {
 }
 
 export function filterReports(readings, patients, { patient = 'all', search = '', status = '', from = '', to = '', reviewOnly = false }) {
-  const names = new Map(patients.map((person) => [String(person.id), person.full_name || '']));
+  // Search matches the patient's name or email.
+  const names = new Map(patients.map((person) => [String(person.id), `${person.full_name || ''} ${person.email || ''}`]));
   const query = search.trim().toLowerCase();
   return readings.filter((reading) => {
     const id = String(reading.patient_id);

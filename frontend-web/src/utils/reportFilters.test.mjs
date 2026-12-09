@@ -38,9 +38,9 @@ test('API classifications determine status without reclassifying numeric estimat
 });
 test('canonical labels and unavailable states remain consistent', () => {
   assert.deepEqual(GLUCOSE_STATUSES.map(s => glucoseLabel(s.value)), [
-    'Low Estimated Reading', 'Normal-Range Estimate', 'Borderline Estimated Reading',
-    'High Estimated Reading', 'Very High Estimated Reading',
+    'Low', 'Normal', 'Borderline', 'High', 'Very high',
   ]);
   assert.equal(glucoseLabel(null), 'Unavailable');
-  assert.equal(glucoseLabel('Review required'), 'Review required');
+  assert.equal(glucoseLabel('Review required'), 'Needs review');
+  assert.equal(glucoseLabel('Danger - Low'), 'Very low');
 });

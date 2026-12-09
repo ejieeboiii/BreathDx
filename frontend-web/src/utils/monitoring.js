@@ -1,8 +1,8 @@
 import { needsReadingReview, glucoseLabel } from './reportFilters';
 export const LEVEL_LABELS = {
-  Normal: 'Normal monitoring band',
-  'Pre-Diabetic': 'Elevated monitoring band',
-  Diabetic: 'High monitoring band',
+  Normal: 'Normal',
+  'Pre-Diabetic': 'Elevated',
+  Diabetic: 'High',
 };
 
 export const levelColor = {
@@ -132,7 +132,7 @@ export function getProviderAlerts(patients, readings) {
     if (needsReadingReview(latest)) {
       alerts.push({
         patientId: patient.id, patientName: patient.full_name, type: 'glucose',
-        message: `Latest glucose estimate: ${glucoseLabel(latest.glucose_level)}`,
+        message: `Estimated glucose: ${glucoseLabel(latest.glucose_level)}`,
       });
     }
     if (latest.diabetes_level && latest.diabetes_level !== 'Normal') {
@@ -140,7 +140,7 @@ export function getProviderAlerts(patients, readings) {
         patientId: patient.id,
         patientName: patient.full_name,
         type: 'band',
-        message: `Latest band: ${LEVEL_LABELS[latest.diabetes_level] || latest.diabetes_level}`,
+        message: `Breath acetone level: ${LEVEL_LABELS[latest.diabetes_level] || latest.diabetes_level}`,
       });
     }
   });

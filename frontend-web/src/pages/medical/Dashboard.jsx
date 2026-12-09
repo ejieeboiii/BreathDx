@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-
-const RECENT_PREVIEW = 5;
 import { getPatients, getAllReadings } from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 import LevelBadge from '../../components/LevelBadge';
+import GlucoseLevelBadge from '../../components/GlucoseLevelBadge';
+import { TH, THEAD } from '../../utils/tableStyles';
 import PatientReadingCells from '../../components/PatientReadingCells';
 import PatientDetailModal from '../../components/PatientDetailModal';
 import TablePagination from '../../components/TablePagination';
 import { paginationState } from '../../utils/pagination';
-import { latestPatientReadings, readingDate } from '../../utils/patientReadings';
+import { latestPatientReadings, readingDate, sortPatients } from '../../utils/patientReadings';
 import { getProviderAlerts } from '../../utils/monitoring';
 
 export default function Dashboard() {
@@ -22,6 +22,7 @@ export default function Dashboard() {
   const [alertPage, setAlertPage] = useState(1);
   const [alertPageSize, setAlertPageSize] = useState(10);
   const [patientPage, setPatientPage] = useState(1);
+  const [patientPageSize, setPatientPageSize] = useState(5);
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [loadError, setLoadError] = useState('');
   const navigate = useNavigate();
@@ -46,19 +47,19 @@ export default function Dashboard() {
   const displayedRecent = readings.slice(recentPagination.offset, recentPagination.end);
   const patientName = (id) => patients.find((p) => p.id === id)?.full_name || 'Unknown patient';
   const latestByPatient = latestPatientReadings(readings);
-  const patientPages = Math.max(1, Math.ceil(patients.length / RECENT_PREVIEW));
-  const currentPatientPage = Math.min(patientPage, patientPages);
-  const displayedPatients = patients.slice((currentPatientPage - 1) * RECENT_PREVIEW, currentPatientPage * RECENT_PREVIEW);
+  const patientPagination = paginationState(patients.length, patientPage, patientPageSize);
+  // Patients whose latest result needs attention are listed first.
+  const displayedPatients = sortPatients(patients, readings, 'attention').slice(patientPagination.offset, patientPagination.end);
 
   if (loading) {
     return <div className="grid min-h-full place-items-center bg-[#eef3f8] text-sm text-slate-600">Loading...</div>;
   }
 
   const cards = [
-    { label: 'Total patients', value: stats.total, badge: 'Primary', tone: 'bg-sky-50 text-sky-700', dot: 'bg-sky-500', icon: 'M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m19 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
-    { label: 'Normal acetone readings', value: stats.normal, badge: 'Normal', tone: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500', icon: 'm4 12 5 5L20 6' },
-    { label: 'Elevated acetone readings', value: stats.elevated, badge: 'Elevated', tone: 'bg-amber-50 text-amber-700', dot: 'bg-amber-500', icon: 'm3 17 6-6 4 4 7-8m-5 0h5v5' },
-    { label: 'High acetone readings', value: stats.high, badge: 'High', tone: 'bg-rose-50 text-rose-700', dot: 'bg-rose-500', icon: 'M12 3 3 20h18L12 3Zm0 6v5m0 3h.01' },
+    { label: 'Total patients', value: stats.total, badge: 'Patients', note: 'Registered accounts', tone: 'bg-sky-50 text-sky-700', dot: 'bg-sky-500', icon: 'M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m19 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z' },
+    { label: 'Normal acetone readings', value: stats.normal, badge: 'Normal', note: 'All readings', tone: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500', icon: 'm4 12 5 5L20 6' },
+    { label: 'Elevated acetone readings', value: stats.elevated, badge: 'Elevated', note: 'All readings', tone: 'bg-amber-50 text-amber-700', dot: 'bg-amber-500', icon: 'm3 17 6-6 4 4 7-8m-5 0h5v5' },
+    { label: 'High acetone readings', value: stats.high, badge: 'High', note: 'All readings', tone: 'bg-rose-50 text-rose-700', dot: 'bg-rose-500', icon: 'M12 3 3 20h18L12 3Zm0 6v5m0 3h.01' },
   ];
   const quickLinks = [
     { to: '/medical/patients', label: 'View patients', tone: 'bg-sky-600 text-white' },
@@ -93,7 +94,7 @@ export default function Dashboard() {
             <p className="mt-3 font-medium text-slate-700">{card.label}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
               <span className={`rounded-full px-2.5 py-1 font-bold uppercase tracking-wider ${card.tone}`}>{card.badge}</span>
-              <span className="inline-flex items-center gap-2"><span className={`h-[7px] w-[7px] rounded-full ${card.dot}`} />Loaded records</span>
+              <span className="inline-flex items-center gap-2"><span className={`h-[7px] w-[7px] rounded-full ${card.dot}`} />{card.note}</span>
             </div>
           </div>
         ))}
@@ -107,8 +108,8 @@ export default function Dashboard() {
         {loadError ? <p role="alert" className="px-5 py-6 text-sm text-red-700">{loadError}</p> : <>
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Patient status table">
             <table className="w-full min-w-[950px] text-left text-[13px]">
-              <thead className="bg-[#f5f7fa] text-xs text-slate-500">
-                <tr>{['Patient Name', 'Estimated Glucose (mg/dL)', 'Reading Status', 'Test Date & Time', 'Actions'].map(label => <th key={label} scope="col" className="px-4 py-3 font-semibold">{label}</th>)}</tr>
+              <thead className={THEAD}>
+                <tr>{['Patient', 'Estimated glucose (mg/dL)', 'Glucose status', 'Last tested', 'Actions'].map(label => <th key={label} scope="col" className={TH}>{label}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {displayedPatients.map(patient => <tr key={patient.id} className="hover:bg-slate-50">
@@ -120,14 +121,8 @@ export default function Dashboard() {
               </tbody>
             </table>
           </div>
-          {patients.length > RECENT_PREVIEW && <nav aria-label="Dashboard patient pagination" className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-3 text-xs text-slate-600">
-            <span>Showing {(currentPatientPage - 1) * RECENT_PREVIEW + 1}–{Math.min(currentPatientPage * RECENT_PREVIEW, patients.length)} of {patients.length} patients</span>
-            <div className="flex items-center gap-3">
-              <button type="button" disabled={currentPatientPage === 1} onClick={() => setPatientPage(currentPatientPage - 1)} className="rounded-lg border px-3 py-2 disabled:opacity-40">Previous</button>
-              <span>Page {currentPatientPage} of {patientPages}</span>
-              <button type="button" disabled={currentPatientPage === patientPages} onClick={() => setPatientPage(currentPatientPage + 1)} className="rounded-lg border px-3 py-2 disabled:opacity-40">Next</button>
-            </div>
-          </nav>}
+          <TablePagination label="Dashboard patient pagination" total={patients.length} page={patientPagination.page} pageSize={patientPageSize}
+            sizes={[5, 10, 25]} onPageChange={setPatientPage} onPageSizeChange={(size) => { setPatientPageSize(size); setPatientPage(1); }} />
         </>}
       </section>
 
@@ -136,7 +131,7 @@ export default function Dashboard() {
           <section className={panel}>
             <div className="border-b border-slate-200 px-5 pb-3 pt-5 sm:px-6">
               <h2 className={heading}>Patients needing review</h2>
-              <p className="mt-1 text-slate-500">Based on missed scans, rising trends, and latest monitoring bands.</p>
+              <p className="mt-1 text-slate-500">Based on missed scans, rising trends and each patient's latest result.</p>
             </div>
             {loadError ? <p role="alert" className="px-5 py-6 text-red-700">{loadError}</p> : alerts.length === 0 ? (
               <p className="px-5 py-6 text-center text-slate-500">No monitoring flags in the loaded records.</p>
@@ -168,10 +163,10 @@ export default function Dashboard() {
               <>
                 <div className="overflow-x-auto pb-4 [scrollbar-color:#94a3b8_transparent]" tabIndex={0} role="region" aria-label="Recent readings table">
                   <table className="w-full min-w-[1000px] whitespace-nowrap text-left">
-                    <thead className="bg-[#f5f7fa] text-xs uppercase tracking-wider text-slate-500">
+                    <thead className={THEAD}>
                       <tr>
-                        {['Patient Name', 'Breath Acetone (ppm)', 'Estimated Glucose (mg/dL)', 'Temperature (°C)', 'Humidity (%)', 'Breath Acetone Status', 'Test Date & Time'].map((label) => (
-                          <th key={label} scope="col" className="px-4 py-3 font-semibold">{label}</th>
+                        {['Patient', 'Estimated glucose (mg/dL)', 'Glucose status', 'Breath acetone (ppm)', 'Acetone level', 'Temperature (°C)', 'Humidity (%)', 'Tested on'].map((label) => (
+                          <th key={label} scope="col" className={TH}>{label}</th>
                         ))}
                       </tr>
                     </thead>
@@ -179,15 +174,16 @@ export default function Dashboard() {
                       {displayedRecent.map((r) => (
                         <tr key={r.id} className="h-12 border-t border-slate-200 hover:bg-slate-50">
                           <td className="px-4">{patientName(r.patient_id)}</td>
-                          <td className="px-4 font-mono text-slate-900">{r.acetone_ppm ?? '—'}</td>
                           <td className="px-4 font-medium text-slate-900">
                             {(r.estimated_glucose_mg_dl ?? r.predicted_bgl) != null
                               ? `${r.estimated_glucose_mg_dl ?? r.predicted_bgl} mg/dL`
                               : '—'}
                           </td>
+                          <td className="px-4"><GlucoseLevelBadge level={r.glucose_level} /></td>
+                          <td className="px-4 font-mono text-slate-900">{r.acetone_ppm ?? '—'}</td>
+                          <td className="px-4"><LevelBadge light level={r.diabetes_level} /></td>
                           <td className="px-4">{r.temperature ?? '—'}</td>
                           <td className="px-4">{r.humidity ?? '—'}</td>
-                          <td className="px-4"><LevelBadge level={r.diabetes_level} /></td>
                           <td className="px-4 text-xs text-slate-600">{readingDate(r)}</td>
                         </tr>
                       ))}
