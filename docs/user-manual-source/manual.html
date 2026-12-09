@@ -41,9 +41,9 @@
   /* TOC */
   .toc { break-before: page; }
   .toc ol { list-style: none; padding: 0; margin: 0; }
-  .toc li { display: flex; align-items: baseline; margin: 0; padding: 0.15mm 0; font-size: 9.4pt; }
+  .toc li { display: flex; align-items: baseline; margin: 0; padding: 0 0; font-size: 9.2pt; line-height: 1.45; }
   .toc h1 { font-size: 18pt; margin-bottom: 2mm; }
-  .toc li.ch { font-weight: 700; color: var(--ink); margin-top: 1.5mm; font-size: 10pt; }
+  .toc li.ch { font-weight: 700; color: var(--ink); margin-top: 1.2mm; font-size: 9.8pt; }
   .toc li.sec { padding-left: 8mm; }
   .toc li .t { flex: 0 0 auto; }
   .toc li .dots { flex: 1 1 auto; border-bottom: 1px dotted #94a3b8; margin: 0 2mm; transform: translateY(-1.2mm); }
@@ -71,7 +71,7 @@
   .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2mm; }
   .steps > li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 8.5pt; text-align: center; line-height: 6mm; }
   .badge { display: inline-block; border-radius: 99px; padding: 0 2.5mm; font-size: 9pt; font-weight: 700; }
-  .b-green { background: #dcfce7; color: #166534; } .b-amber { background: #fef3c7; color: #92400e; } .b-red { background: #fee2e2; color: #991b1b; } .b-blue { background: #e0f2fe; color: #075985; } .b-gray { background: #f1f5f9; color: #334155; }
+  .b-green { background: #dcfce7; color: #166534; } .b-amber { background: #fef3c7; color: #92400e; } .b-red { background: #fee2e2; color: #991b1b; } .b-blue { background: #e0f2fe; color: #075985; } .b-gray { background: #f1f5f9; color: #334155; } .b-darkred { background: #fecaca; color: #7f1d1d; } .b-violet { background: #ede9fe; color: #5b21b6; }
   .faq dt { font-weight: 700; color: var(--ink); margin-top: 2.2mm; break-after: avoid; }
   .faq dd { margin: 1mm 0 0 0; }
 </style>
@@ -106,7 +106,7 @@
   <p>BreathDx estimates a person's diabetes risk from a breath sample instead of a finger-prick blood test. A small breath device measures the acetone in exhaled breath, together with the room temperature and humidity. The system then:</p>
   <ul>
     <li>converts the sensor reading to an <b>acetone level</b> in parts per million (ppm);</li>
-    <li>classifies the reading as <span class="badge b-green">Normal</span>, <span class="badge b-amber">Pre-Diabetic</span> or <span class="badge b-red">Diabetic</span>;</li>
+    <li>classifies the breath acetone level as <span class="badge b-green">Normal</span>, <span class="badge b-amber">Elevated</span> or <span class="badge b-red">High</span>;</li>
     <li>gives an <b>estimated blood glucose</b> value in mg/dL;</li>
     <li>shows a health suggestion based on the result.</li>
   </ul>
@@ -152,7 +152,7 @@
     <li>Open the downloaded file <code>BreathDx-v1.0.0.apk</code> from the notification bar or the Downloads folder.</li>
     <li>If Android asks for permission, allow <b>Install unknown apps</b> for your browser or file manager, then go back.</li>
     <li>If Google Play Protect shows a warning, choose <span class="ui">Install anyway</span>. This appears because the app is not distributed through the Play Store.</li>
-    <li>Tap <span class="ui">Install</span>, then <span class="ui">Open</span>. BreathDx is now on your home screen.</li>
+    <li>Tap <span class="ui">Install</span>, then <span class="ui">Open</span>. BreathDx now appears on your home screen with its blue “B” logo icon.</li>
   </ol>
   <figure class="web"><img src="img/web-landing.jpg" alt="BreathDx website"><figcaption>Figure 2.1 – The BreathDx website with the Android download button</figcaption></figure>
 
@@ -183,11 +183,12 @@
   <p>After signing in you see the <b>Dashboard</b>. The menu on the left opens each part of the system: <span class="ui">Dashboard</span>, <span class="ui">Patients</span>, <span class="ui">Readings</span>, <span class="ui">Trends</span>, <span class="ui">Activity Logs</span> and <span class="ui">Notifications</span>. Your name and the <span class="ui">Logout</span> button are at the bottom.</p>
   <p>The dashboard shows:</p>
   <ul>
-    <li><b>Overview</b> numbers: total and active patients, and how many readings are normal, elevated or high;</li>
-    <li>the <b>Review queue</b>: patients who need attention because of missed scans, rising trends or high results;</li>
-    <li><b>Recent readings</b> and each patient's latest reading status;</li>
-    <li><b>Quick access</b> links to patients, readings and trends.</li>
+    <li><b>Summary cards</b>: total patients, and how many readings have a normal, elevated or high breath acetone level;</li>
+    <li><b>Patient reading status</b>: each patient's latest estimated glucose, glucose status and test date. Patients who need attention are listed <b>first</b>;</li>
+    <li><b>Patients needing review</b>: patients flagged because of missed scans, rising trends or their latest result;</li>
+    <li><b>Recent readings</b>, and <b>Quick access</b> links to patients, readings and trends.</li>
   </ul>
+  <p>Every status uses the same short labels and colours throughout the dashboard (see chapter 7).</p>
   <figure class="web"><img src="img/web-dashboard.jpg" alt="Dashboard"><figcaption>Figure 3.3 – Medical staff dashboard</figcaption></figure>
 
   <h2 data-toc><span class="num">3.4</span>Adding a patient</h2>
@@ -201,36 +202,56 @@
   <figure class="web"><img src="img/web-patient-created.jpg" alt="Patient created"><figcaption>Figure 3.5 – Confirmation with the temporary credentials (shown once)</figcaption></figure>
   <div class="note"><b>About temporary passwords</b>A temporary password expires after 72 hours. The patient must replace it with their own password the first time they sign in (section 4.1).</div>
 
-  <h2 data-toc><span class="num">3.5</span>Viewing a patient and resetting their password</h2>
-  <p>The <b>Patients</b> page lists every patient with their latest estimated glucose and reading status. You can:</p>
+  <h2 data-toc><span class="num">3.5</span>Finding patients who need attention</h2>
+  <p>The <b>Patients</b> page lists every patient with their latest estimated glucose, glucose status and the date they were last tested.</p>
   <ul>
-    <li><b>search</b> by name or Patient ID;</li>
-    <li><b>filter</b> by glucose status or by the date of the latest test (<b>Latest test from / to</b>);</li>
-    <li>click <span class="ui">View Details</span> to see the patient's profile, contact details and latest reading;</li>
-    <li>click <span class="ui">Delete</span> to remove a patient. You will be asked to confirm.</li>
+    <li><b>Search</b> by the patient's name or email. Results update as you type; <span class="ui">Clear</span> empties the search box.</li>
+    <li><b>Glucose status chips</b> filter the list with one click: <span class="ui">All</span>, <span class="ui">Needs attention</span>, <span class="ui">Normal</span>, <span class="ui">Borderline</span>, <span class="ui">High</span>, <span class="ui">Very high</span>, <span class="ui">Low</span>, <span class="ui">Needs review</span> and <span class="ui">No readings yet</span>. Each chip shows how many patients it contains.</li>
+    <li><b>Sort by</b> <span class="ui">Needs attention first</span> (default), <span class="ui">Most recently tested</span> or <span class="ui">Name (A–Z)</span>.</li>
+    <li><b>Last tested from / to</b> limits the list to patients tested in a date range. <span class="ui">Clear all filters</span> resets everything.</li>
   </ul>
-  <p>If a patient forgets their password or the temporary password expired, open <span class="ui">View Details</span> and choose <span class="ui">Reset patient password</span>. Leave the field blank to generate a new temporary password, then click <span class="ui">Confirm reset</span>. The new temporary password is emailed to the patient.</p>
-  <figure class="web"><img src="img/web-patient-detail.jpg" alt="Patient details"><figcaption>Figure 3.6 – Patient details with the password reset option</figcaption></figure>
+  <figure class="web"><img src="img/web-patients.jpg" alt="Patients list"><figcaption>Figure 3.6 – Patients list with search, sorting and status chips</figcaption></figure>
+  <p><b>Needs attention</b> shows patients whose latest result is low, very low, high, very high or needs review. When at least one patient needs attention, the chip turns <b>red</b> so it stands out. Click it to see only those patients, most urgent first.</p>
+  <figure class="web"><img src="img/web-patients-attention.jpg" alt="Needs attention filter"><figcaption>Figure 3.7 – The Needs attention filter</figcaption></figure>
 
-  <h2 data-toc><span class="num">3.6</span>Readings</h2>
-  <p>The <b>Readings</b> page lists every breath reading: patient, acetone (ppm), temperature, humidity, diabetes level, estimated glucose, health suggestion and the date and time taken. A reading recorded by mistake can be deleted; deletions are recorded in the activity log.</p>
-  <figure class="web"><img src="img/web-readings.jpg" alt="Readings"><figcaption>Figure 3.7 – Readings page</figcaption></figure>
+  <h2 data-toc><span class="num">3.6</span>Viewing a patient and resetting their password</h2>
+  <p>Click a patient's name or <span class="ui">View Details</span> to open their profile: age, gender, diabetes status, contact details and their latest estimated glucose reading. From here, <span class="ui">View readings</span> and <span class="ui">Trends</span> open that patient's records. <span class="ui">Delete</span> on the Patients list removes a patient after you confirm.</p>
+  <p>If a patient forgets their password or the temporary password expired, open the profile and choose <span class="ui">Reset patient password</span>. Leave the field blank to generate a new temporary password, then click <span class="ui">Confirm reset</span>. The new temporary password is emailed to the patient.</p>
+  <figure class="web"><img src="img/web-patient-detail.jpg" alt="Patient details"><figcaption>Figure 3.8 – Patient profile with the password reset option</figcaption></figure>
 
-  <h2 data-toc><span class="num">3.7</span>Trends</h2>
-  <p>The <b>Trends</b> page shows the daily average breath acetone across all patients, and the latest 60 tests of a selected patient. Use it to see whether a patient's results are rising, falling or stable.</p>
-  <figure class="web"><img src="img/web-trends.jpg" alt="Trends"><figcaption>Figure 3.8 – Trends page</figcaption></figure>
+  <h2 data-toc><span class="num">3.7</span>Readings</h2>
+  <p>The <b>Readings</b> page lists every breath reading with the patient, estimated glucose, glucose status, breath acetone (ppm) and the date and time it was taken.</p>
+  <ul>
+    <li>Search by name or email, choose one patient, a glucose status or a date range.</li>
+    <li>Tick <span class="ui">Show only readings that need attention</span> to list only low, high, very high or needs-review results.</li>
+    <li>When the list shows a single patient, a chart of their latest 20 breath acetone results appears above the table.</li>
+    <li><span class="ui">View Details</span> opens the patient's profile. The bin icon deletes a reading recorded by mistake; deletions are recorded in the activity log.</li>
+  </ul>
+  <figure class="web"><img src="img/web-readings.jpg" alt="Readings"><figcaption>Figure 3.9 – Readings page</figcaption></figure>
 
-  <h2 data-toc><span class="num">3.8</span>Activity Logs</h2>
+  <h2 data-toc><span class="num">3.8</span>Trends and analytics</h2>
+  <p>The <b>Trends</b> page summarises monitoring across your patients. Choose <span class="ui">All patients</span> or one patient, and a period of <span class="ui">Last 7</span>, <span class="ui">30</span> or <span class="ui">90 days</span>.</p>
+  <ul>
+    <li><b>Summary cards</b>: tests in the period, patients tested, mean estimated glucose and mean breath acetone.</li>
+    <li><b>Glucose status breakdown</b>: a coloured bar showing the share of tests that were low, normal, borderline, high, very high or needed review, with counts and percentages.</li>
+    <li><b>Tests per day</b>: how many scans were taken each day, which helps spot missed monitoring.</li>
+    <li><b>Breath acetone chart</b>: the daily average for all patients, or each test of the selected patient (dashed lines mark 1.8 and 3.5 ppm).</li>
+    <li><b>Patients needing attention</b>: the most urgent patients with their latest result and a <span class="ui">View readings</span> button.</li>
+  </ul>
+  <figure class="web"><img src="img/web-trends.jpg" alt="Trends"><figcaption>Figure 3.10 – Trends: summary, status breakdown and tests per day</figcaption></figure>
+  <figure class="web"><img src="img/web-trends-lower.jpg" alt="Trends lower part"><figcaption>Figure 3.11 – Trends: breath acetone chart and patients needing attention</figcaption></figure>
+
+  <h2 data-toc><span class="num">3.9</span>Activity Logs</h2>
   <p><b>Activity Logs</b> is the audit trail of the system. It records sign-ins and sign-outs (including failed attempts), registrations, email verifications, password changes and resets, patients added or deleted, scans started and stopped, and readings saved, rejected or deleted.</p>
   <ul>
-    <li>Each entry shows the user, role, action, module, description, date and time, and status.</li>
+    <li>Each entry shows the date and time, user, role, module, action, description and status.</li>
     <li>Search by text, or filter by role, module, action, status and date range.</li>
     <li>You see your own activity and the activity of your patients.</li>
     <li>Entries cannot be edited or deleted by anyone.</li>
   </ul>
-  <figure class="web"><img src="img/web-activity-logs.jpg" alt="Activity logs"><figcaption>Figure 3.9 – Activity Logs</figcaption></figure>
+  <figure class="web"><img src="img/web-activity-logs.jpg" alt="Activity logs"><figcaption>Figure 3.12 – Activity Logs</figcaption></figure>
 
-  <h2 data-toc><span class="num">3.9</span>Notifications</h2>
+  <h2 data-toc><span class="num">3.10</span>Notifications</h2>
   <p>Notifications arrive in real time, without refreshing the page. A small pop-up appears and the bell shows the number of unread notifications. You are notified when, for example:</p>
   <ul>
     <li>a patient starts a scan, or a new reading arrives (including readings that need review);</li>
@@ -239,10 +260,10 @@
     <li>someone fails to sign in to your account, or your password is changed;</li>
     <li>a patient has not scanned for 7 days.</li>
   </ul>
-  <p>Open <span class="ui">Notifications</span> to see the list. Use <span class="ui">Mark read</span> on one item, or <span class="ui">Mark all as read</span>.</p>
-  <figure class="web"><img src="img/web-notifications.jpg" alt="Notifications"><figcaption>Figure 3.10 – Notifications panel</figcaption></figure>
+  <p>Open <span class="ui">Notifications</span> to see the list. Use <span class="ui">Mark read</span> or <span class="ui">Mark unread</span> on one item, or <span class="ui">Mark all as read</span>.</p>
+  <figure class="web"><img src="img/web-notifications.jpg" alt="Notifications"><figcaption>Figure 3.13 – Notifications panel</figcaption></figure>
 
-  <h2 data-toc><span class="num">3.10</span>Signing out</h2>
+  <h2 data-toc><span class="num">3.11</span>Signing out</h2>
   <p>Click <span class="ui">Logout</span> at the bottom of the menu. Always sign out on shared computers.</p>
 </section>
 
@@ -300,7 +321,7 @@
   <p><b>Tips</b> gives advice on diet, activity, hydration and general wellness. The tips follow your latest result, so they change as your readings change.</p>
 
   <h2 data-toc><span class="num">4.8</span>Notifications</h2>
-  <p>Tap the bell at the top of the home screen. You are notified when a scan is complete, when your password changes, if someone fails to sign in to your account, and if you have not scanned for 7 days. Use <span class="ui">Unread</span> to see only new items, <span class="ui">Mark read</span> on one item, or <span class="ui">Mark all as read</span>.</p>
+  <p>Tap the bell at the top of the home screen. You are notified when a scan is complete, when your password changes, if someone fails to sign in to your account, and if you have not scanned for 7 days. Use <span class="ui">Unread</span> to see only new items, <span class="ui">Mark read</span> or <span class="ui">Mark unread</span> on one item, or <span class="ui">Mark all as read</span>.</p>
   <div class="phones two">
     <figure><img src="img/mobile-notifications.jpg" alt="Notifications"><figcaption>Figure 4.8 – Notifications</figcaption></figure>
   </div>
@@ -373,23 +394,25 @@
 
   <h2 data-toc><span class="num">7.1</span>Breath acetone level</h2>
   <table>
-    <tr><th style="width:28%">Level</th><th style="width:24%">Acetone (ppm)</th><th>What it means</th></tr>
+    <tr><th style="width:28%">Level shown</th><th style="width:24%">Acetone (ppm)</th><th>What it means</th></tr>
     <tr><td><span class="badge b-green">Normal</span></td><td>below 1.8</td><td>Within the normal range. Keep a healthy lifestyle and continue monitoring.</td></tr>
-    <tr><td><span class="badge b-amber">Pre-Diabetic</span></td><td>1.8 to below 3.5</td><td>Elevated. May indicate early metabolic changes. Reduce sugar and carbohydrates, stay active, and ask your provider about a blood glucose test.</td></tr>
-    <tr><td><span class="badge b-red">Diabetic</span></td><td>3.5 and above</td><td>High. May indicate poor glucose control or early ketosis. Consult your healthcare provider promptly.</td></tr>
+    <tr><td><span class="badge b-amber">Elevated</span></td><td>1.8 to below 3.5</td><td>Elevated. May indicate early metabolic changes. Reduce sugar and carbohydrates, stay active, and ask your provider about a blood glucose test.</td></tr>
+    <tr><td><span class="badge b-red">High</span></td><td>3.5 and above</td><td>High. May indicate poor glucose control or early ketosis. Consult your healthcare provider promptly.</td></tr>
   </table>
+  <p>The staff dashboard shows these levels as <b>Normal</b>, <b>Elevated</b> and <b>High</b>; the patient app shows them as <b>Normal band</b>, <b>Elevated band</b> and <b>High band</b>. They correspond to the system classifications Normal, Pre-Diabetic and Diabetic.</p>
 
   <h2 data-toc><span class="num">7.2</span>Estimated blood glucose</h2>
   <p>The estimated glucose (mg/dL) is calculated by a machine-learning model from the breath reading. It is an <b>experimental estimate</b>, not a blood test result.</p>
   <table>
-    <tr><th style="width:34%">Band</th><th>Estimated glucose (mg/dL)</th></tr>
-    <tr><td><span class="badge b-blue">Low</span></td><td>below 70</td></tr>
+    <tr><th style="width:34%">Glucose status</th><th>Estimated glucose (mg/dL)</th></tr>
+    <tr><td><span class="badge b-blue">Low</span> / <span class="badge b-blue">Very low</span></td><td>below 70</td></tr>
     <tr><td><span class="badge b-green">Normal</span></td><td>70 – 109</td></tr>
     <tr><td><span class="badge b-amber">Borderline</span></td><td>110 – 180</td></tr>
     <tr><td><span class="badge b-red">High</span></td><td>181 – 314</td></tr>
-    <tr><td><span class="badge b-red">Danger – High</span></td><td>315 and above</td></tr>
-    <tr><td><span class="badge b-gray">Review required</span></td><td>The estimate could not be classified; medical staff should review the reading.</td></tr>
+    <tr><td><span class="badge b-darkred">Very high</span></td><td>315 and above</td></tr>
+    <tr><td><span class="badge b-violet">Needs review</span></td><td>The estimate could not be classified; medical staff should review the reading.</td></tr>
   </table>
+  <p>A patient <b>needs attention</b> when their latest glucose status is Low, Very low, High, Very high or Needs review. These patients are listed first on the staff dashboard and appear under the <span class="ui">Needs attention</span> filter.</p>
   <div class="warn"><b>Remember</b>One reading alone is not a diagnosis. Look at the trend over several scans and follow your healthcare provider's advice.</div>
 </section>
 
