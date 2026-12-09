@@ -7,6 +7,7 @@ import PatientDetailModal from '../../components/PatientDetailModal';
 import PatientCredentialsBanner from '../../components/PatientCredentialsBanner';
 import TablePagination from '../../components/TablePagination';
 import { paginationState } from '../../utils/pagination';
+import { TH, THEAD } from '../../utils/tableStyles';
 
 export default function Patients() {
   const [patients, setPatients] = useState([]);
@@ -183,18 +184,18 @@ export default function Patients() {
                   onChange={(e) => { setStatus(e.target.value); setPage(1); }} className={inputClass}>
                   <option value="">All statuses</option>
                   {GLUCOSE_STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                  <option value="Review required">Needs review</option>
                   <option value="No readings yet">No readings yet</option>
-                  <option value="Review required">Review required</option>
-                  <option value="Unavailable">Estimate or status unavailable</option>
+                  <option value="Unavailable">Unavailable</option>
                 </select>
               </div>
               <div>
-                <label htmlFor="test-from" className="mb-1 block text-xs font-medium text-slate-600">Latest test from</label>
+                <label htmlFor="test-from" className="mb-1 block text-xs font-medium text-slate-600">Last tested from</label>
                 <input id="test-from" type="date" value={fromDate} max={toDate || undefined} disabled={readingsError}
                   onChange={(e) => { setFromDate(e.target.value); setPage(1); }} className={inputClass} />
               </div>
               <div>
-                <label htmlFor="test-to" className="mb-1 block text-xs font-medium text-slate-600">Latest test to</label>
+                <label htmlFor="test-to" className="mb-1 block text-xs font-medium text-slate-600">Last tested to</label>
                 <input id="test-to" type="date" value={toDate} min={fromDate || undefined} disabled={readingsError}
                   onChange={(e) => { setToDate(e.target.value); setPage(1); }} className={inputClass} />
               </div>
@@ -210,8 +211,8 @@ export default function Patients() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-left text-[13px]">
                 <caption className="sr-only">Patient records with latest glucose results</caption>
-                <thead className="bg-slate-50 text-xs text-slate-600">
-                  <tr>{['Patient Name', 'Estimated Glucose (mg/dL)', 'Reading Status', 'Test Date & Time', 'Actions'].map((heading) => <th key={heading} scope="col" className="px-4 py-3 font-semibold">{heading}</th>)}</tr>
+                <thead className={THEAD}>
+                  <tr>{['Patient', 'Estimated glucose (mg/dL)', 'Glucose status', 'Last tested', 'Actions'].map((heading) => <th key={heading} scope="col" className={TH}>{heading}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {visiblePatients.map((patient) => {

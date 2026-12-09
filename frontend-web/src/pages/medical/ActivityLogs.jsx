@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getActivityLogs, getActivityLogFilters } from '../../utils/api';
 import TablePagination from '../../components/TablePagination';
+import { TH, THEAD } from '../../utils/tableStyles';
 
 // Older log entries mention internal record numbers, e.g. "Jeng Medina (#3, …)" or "reading #12".
 // Hide them on screen; the stored audit records stay unchanged.
@@ -125,10 +126,10 @@ export default function ActivityLogs() {
           ) : (
             <div className="overflow-x-auto [scrollbar-color:#94a3b8_transparent]" tabIndex={0} role="region" aria-label="Activity log table">
               <table className={`w-full min-w-[1100px] text-left ${loading ? 'opacity-60' : ''}`}>
-                <thead>
-                  <tr className="border-b border-slate-200 bg-[#f5f7fa]">
-                    {['Date & Time', 'User', 'Role', 'Module', 'Action', 'Description', 'Status'].map((heading) => (
-                      <th key={heading} scope="col" className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{heading}</th>
+                <thead className={THEAD}>
+                  <tr>
+                    {['Date and time', 'User', 'Role', 'Module', 'Action', 'Description', 'Status'].map((heading) => (
+                      <th key={heading} scope="col" className={TH}>{heading}</th>
                     ))}
                   </tr>
                 </thead>

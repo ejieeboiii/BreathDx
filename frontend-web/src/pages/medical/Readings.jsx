@@ -9,6 +9,7 @@ import { filterReports, GLUCOSE_STATUSES, glucoseLabel } from '../../utils/repor
 import { readingDate } from '../../utils/patientReadings';
 import TablePagination from '../../components/TablePagination';
 import { paginationState } from '../../utils/pagination';
+import { TH, THEAD } from '../../utils/tableStyles';
 
 export default function Readings() {
   const [readings, setReadings] = useState([]);
@@ -74,31 +75,31 @@ export default function Readings() {
             </label>
             <label className="text-xs font-medium text-slate-600">Patient
               <select value={selected} onChange={updateFilter(setSelected)} className={inputClass}>
-                <option value="all">All Patients</option>
+                <option value="all">All patients</option>
                 {patients.map(p => <option key={p.id} value={String(p.id)}>{p.full_name}</option>)}
               </select>
             </label>
-            <label className="text-xs font-medium text-slate-600">Reading status
+            <label className="text-xs font-medium text-slate-600">Glucose status
               <select value={status} onChange={updateFilter(setStatus)} className={inputClass}>
-                <option value="">All Statuses</option>
-                <option value="Review required">Review required</option>
+                <option value="">All statuses</option>
                 {GLUCOSE_STATUSES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+                <option value="Review required">Needs review</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-slate-600">Test date from
+            <label className="text-xs font-medium text-slate-600">Tested from
               <input type="date" value={from} max={to || undefined} onChange={updateFilter(setFrom)} className={inputClass} />
             </label>
-            <label className="text-xs font-medium text-slate-600">Test date to
+            <label className="text-xs font-medium text-slate-600">Tested to
               <input type="date" value={to} min={from || undefined} onChange={updateFilter(setTo)} className={inputClass} />
             </label>
           </div>
           <label className="mt-3 flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" checked={reviewOnly} onChange={(event) => { setReviewOnly(event.target.checked); setPage(1); }} />
-            Readings needing review (low, high, very high, or flagged by the system)
+            Show only readings that need attention (low, high, very high or needs review)
           </label>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <p role="status" className="text-slate-500">{filtered.length} of {readings.length} records</p>
-            <button type="button" onClick={clearFilters} className="rounded-lg px-3 py-2 font-medium text-sky-700 hover:bg-sky-50">Clear Filters</button>
+            <button type="button" onClick={clearFilters} className="rounded-lg px-3 py-2 font-medium text-sky-700 hover:bg-sky-50">Clear all filters</button>
           </div>
           {from && to && from > to && <p role="alert" className="text-xs text-red-700">Choose an end date on or after the start date.</p>}
         </section>
@@ -106,14 +107,14 @@ export default function Readings() {
 
         {chartData.length > 1 && new Set(filtered.map(reading => String(reading.patient_id))).size === 1 && (
           <div className="mb-6 rounded-[24px] border border-[#dbe4ef] bg-white px-4 pb-5 pt-5 shadow-sm sm:px-6">
-            <h3 className="mb-4 text-[18px] font-semibold leading-tight">Breath Acetone Trend · latest 20 matching tests</h3>
+            <h3 className="mb-4 text-[18px] font-semibold leading-tight">Breath acetone trend · latest 20 matching tests</h3>
             <ResponsiveContainer width="100%" height={210}>
               <LineChart data={chartData} margin={{ top: 10, right: 6, bottom: 5, left: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#dbe4ef" />
                 <XAxis dataKey="time" tick={{ fill: '#64748b', fontSize: 12 }} />
                 <YAxis tick={{ fill: '#64748b', fontSize: 12 }} />
                 <Tooltip labelFormatter={(label, payload) => `${label} · ${payload?.[0]?.payload?.status || 'Unavailable'}`} contentStyle={{ background: '#fff', border: '1px solid #dbe4ef', borderRadius: '12px', color: '#0f172a' }} />
-                <Line name="Breath Acetone (ppm)" type="monotone" dataKey="ppm" stroke="#3b82f6" strokeWidth={2} dot={{ fill: '#3b82f6', r: 4 }} />
+                <Line name="Breath acetone (ppm)" type="monotone" dataKey="ppm" stroke="#3b82f6" strokeWidth={2} dot={{ fill: '#3b82f6', r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -121,14 +122,14 @@ export default function Readings() {
 
         <div className="overflow-hidden rounded-[24px] border border-[#dbe4ef] bg-white shadow-sm">
           {filtered.length === 0 ? (
-            <div className="py-20 text-center text-sm text-slate-500">No records found</div>
+            <div className="py-20 text-center text-sm text-slate-500">No readings match these filters.</div>
           ) : (
             <div className="overflow-x-auto [scrollbar-color:#94a3b8_transparent]" tabIndex={0} role="region" aria-label="Readings history table">
               <table className="w-full min-w-[1000px] whitespace-nowrap text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-[#f5f7fa]">
-                    {['Patient Name', 'Estimated Glucose (mg/dL)', 'Reading Status', 'Breath Acetone (ppm)', 'Test Date & Time', 'Actions'].map(h => (
-                      <th key={h} scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{h}</th>
+                <thead className={THEAD}>
+                  <tr>
+                    {['Patient', 'Estimated glucose (mg/dL)', 'Glucose status', 'Breath acetone (ppm)', 'Tested on', 'Actions'].map(h => (
+                      <th key={h} scope="col" className={TH}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -146,14 +147,14 @@ export default function Readings() {
                       </td>
                       <td className="px-4 font-mono">{r.acetone_ppm ?? '—'}</td>
                       <td className="px-4 text-xs text-slate-500">{readingDate(r)}</td>
-                      <td className="px-4">
-                        <button type="button" aria-label={`View details for ${patientName(r.patient_id)}`} disabled={!patients.some(p => p.id === r.patient_id)} onClick={() => setDetail(patients.find(p => p.id === r.patient_id))} className="mr-2 rounded-lg px-2 py-1 text-xs font-medium text-sky-700 hover:bg-sky-50 disabled:opacity-40">View Details</button>
+                      <td className="px-4"><div className="flex items-center gap-1">
+                        <button type="button" aria-label={`View details for ${patientName(r.patient_id)}`} disabled={!patients.some(p => p.id === r.patient_id)} onClick={() => setDetail(patients.find(p => p.id === r.patient_id))} className="whitespace-nowrap rounded-lg border border-sky-200 px-3 py-1.5 text-xs font-medium text-sky-700 hover:bg-sky-50 disabled:opacity-40">View Details</button>
                         <button type="button" aria-label="Delete reading" title="Delete reading" onClick={() => remove(r.id)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700">
                           <svg aria-hidden="true" className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                         </button>
-                      </td>
+                      </div></td>
                     </tr>
                   ))}
                 </tbody>
