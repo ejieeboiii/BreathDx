@@ -58,15 +58,26 @@ this repository. To create test accounts on your own copy, see
   Login uses JWT bearer tokens.
 
 ### Medical staff web dashboard
-- **Dashboard**: patient and reading statistics, recent results, and live scan control.
-- **Patients**: add, search, filter, view details, reset a patient's password (emails a new
-  temporary password) and delete patients.
-- **Live scan**: arm the breath analyser for a selected patient and watch the result
-  arrive live over a WebSocket.
-- **Readings**: every reading with acetone ppm, temperature, humidity, diabetes level,
-  SVR glucose estimate and suggestion. Readings can be deleted.
-- **Trends**: daily average breath acetone across all patients, and each patient's latest
-  60 tests.
+- **Dashboard**: summary cards (patients; normal, elevated and high acetone readings), each
+  patient's latest status with **patients needing attention listed first**, a review queue
+  (missed scans, rising trends, latest result) and recent readings.
+- **Patients**: add patients, **search by name or email**, filter with **glucose status chips**
+  (All, Needs attention, Normal, Borderline, High, Very high, Low, Needs review, No readings
+  yet) and a test-date range, sort by "Needs attention first", most recently tested or name,
+  view details, reset a patient's password (emails a new temporary password) and delete
+  patients.
+- **Needs attention**: patients whose latest estimated glucose is low, very low, high, very
+  high or needs review. The chip turns red when any patient needs attention.
+- **Readings**: every reading with estimated glucose, glucose status, breath acetone (ppm)
+  and test date; search, patient, status and date filters, a "needs attention only" filter,
+  and a per-patient acetone chart. Readings can be deleted.
+- **Trends and analytics**: tests, patients tested, mean estimated glucose and mean breath
+  acetone for the last 7, 30 or 90 days; a glucose status breakdown; tests per day; daily
+  mean acetone (all patients) or each test (one patient); and a list of patients needing
+  attention.
+- **Consistent labels**: one status set everywhere: Low, Very low, Normal, Borderline, High,
+  Very high, Needs review (estimated glucose) and Normal, Elevated, High (breath acetone).
+  Every table is paginated.
 - **Activity Logs (audit trail)**: search and filter by text, role, module, action, status
   and date range. Each entry shows the user, role, action, module, description, date and
   time, and status.
@@ -76,6 +87,7 @@ this repository. To create test accounts on your own copy, see
 ### Patient mobile app
 - Login, forgot password and the first-login password change.
 - **Dashboard**: latest result, and **Start Scan** to request a breath scan on the device.
+  Medical staff are notified when the scan starts and when the result is saved.
 - **My Results**: reading history with levels and suggestions.
 - **My Trend**: chart of the patient's own readings.
 - **Health Tips**: guidance based on the patient's latest level.
