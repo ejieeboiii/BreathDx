@@ -5,5 +5,5 @@ window.BREATHDX_LANDING = {
   demoVideoUrl: '',
   // User manual PDF: put the file at landing/downloads/BreathDx-User-Manual.pdf and set this to
   // 'downloads/BreathDx-User-Manual.pdf', or paste a Google Drive link.
-  userManualUrl: '',
+  userManualUrl: 'downloads/BreathDx-User-Manual.pdf',
 };

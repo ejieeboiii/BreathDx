@@ -100,9 +100,16 @@
     var manual = document.createElement('a');
     manual.className = 'btn primary';
     manual.href = config.userManualUrl;
-    manual.target = '_blank';
-    manual.rel = 'noopener';
-    manual.textContent = 'Open the User Manual (PDF)';
+    if (/^https?:/i.test(config.userManualUrl)) {
+      // External link (e.g. Google Drive): open it in a new tab.
+      manual.target = '_blank';
+      manual.rel = 'noopener';
+      manual.textContent = 'Open the User Manual (PDF)';
+    } else {
+      // File hosted with this page: download it.
+      manual.setAttribute('download', 'BreathDx-User-Manual.pdf');
+      manual.textContent = 'Download the User Manual (PDF)';
+    }
     manualSlot.appendChild(manual);
   }
 })();

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BreathDx User Manual</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+  :root { --ink:#0f172a; --text:#334155; --muted:#64748b; --line:#e2e8f0; --brand:#0284c7; --brand-dark:#075985; --soft:#f0f9ff; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; color: var(--text); }
+  h1, h2, h3 { color: var(--ink); line-height: 1.25; }
+  h1 { font-size: 22pt; margin: 0 0 4mm; padding-bottom: 3mm; border-bottom: 2px solid var(--brand); break-after: avoid; }
+  h1 .num { color: var(--brand); margin-right: 3mm; }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2.5mm; break-after: avoid; }
+  h2 .num { color: var(--brand); margin-right: 2mm; }
+  h3 { font-size: 11pt; margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.2mm; }
+  a { color: var(--brand-dark); text-decoration: none; }
+  b, strong { color: var(--ink); }
+  .ui { font-weight: 600; color: var(--ink); background: #f1f5f9; border: 1px solid var(--line); border-radius: 4px; padding: 0 1.4mm; white-space: nowrap; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f1f5f9; padding: 0 1mm; border-radius: 3px; }
+  .chapter { break-before: page; }
+  .avoid { break-inside: avoid; }
+
+  /* Cover */
+  .cover { height: 297mm; width: 210mm; position: relative; overflow: hidden; background: linear-gradient(160deg, #eaf4fd 0%, #d3eafb 55%, #bfe0f7 100%); }
+  .cover .inner { position: absolute; left: 22mm; right: 22mm; top: 30mm; }
+  .cover .brand { display: flex; align-items: center; gap: 5mm; }
+  .cover .brand img { width: 22mm; height: 22mm; border-radius: 6mm; }
+  .cover .brand span { font-size: 26pt; font-weight: 800; color: var(--ink); }
+  .cover .kicker { margin-top: 30mm; font-size: 11pt; letter-spacing: 3px; font-weight: 700; color: var(--brand-dark); text-transform: uppercase; }
+  .cover h1.title { font-size: 34pt; border: 0; margin: 4mm 0 5mm; padding: 0; color: #123a7a; line-height: 1.1; }
+  .cover .subtitle { font-size: 13pt; color: var(--text); max-width: 150mm; }
+  .cover .meta { position: absolute; left: 22mm; right: 22mm; bottom: 26mm; border-top: 1px solid rgba(15,23,42,.15); padding-top: 7mm; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; font-size: 10pt; }
+  .cover .meta b { display: block; font-size: 8.5pt; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 1.5mm; }
+  .cover .meta div div { color: var(--ink); }
+
+  /* TOC */
+  .toc { break-before: page; }
+  .toc ol { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; margin: 0; padding: 0.15mm 0; font-size: 9.4pt; }
+  .toc h1 { font-size: 18pt; margin-bottom: 2mm; }
+  .toc li.ch { font-weight: 700; color: var(--ink); margin-top: 1.5mm; font-size: 10pt; }
+  .toc li.sec { padding-left: 8mm; }
+  .toc li .t { flex: 0 0 auto; }
+  .toc li .dots { flex: 1 1 auto; border-bottom: 1px dotted #94a3b8; margin: 0 2mm; transform: translateY(-1.2mm); }
+  .toc li .pg { flex: 0 0 auto; min-width: 7mm; text-align: right; }
+
+  /* Callouts, tables, figures */
+  .note, .warn, .tip { border-radius: 3mm; padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .note { background: var(--soft); border-left: 4px solid var(--brand); }
+  .tip { background: #ecfdf5; border-left: 4px solid #059669; }
+  .warn { background: #fff7ed; border-left: 4px solid #ea580c; }
+  .note b:first-child, .tip b:first-child, .warn b:first-child { display: block; margin-bottom: 1mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.8pt; break-inside: avoid; }
+  th { background: #f1f5f9; color: var(--ink); text-align: left; font-weight: 700; }
+  th, td { border: 1px solid var(--line); padding: 1.8mm 2.5mm; vertical-align: top; }
+  figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 2mm; }
+  figure.web img { width: 80%; }
+  figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; }
+  .phones { display: flex; justify-content: center; gap: 6mm; margin: 3mm 0 5mm; break-inside: avoid; }
+  .phones figure { margin: 0; flex: 0 0 auto; }
+  .phones img { width: 52mm; border-radius: 4mm; border: 1px solid #cbd5e1; }
+  .phones.two img { width: 58mm; }
+  .phones img.crop { height: 64mm; object-fit: cover; object-position: top; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 8.5pt; text-align: center; line-height: 6mm; }
+  .badge { display: inline-block; border-radius: 99px; padding: 0 2.5mm; font-size: 9pt; font-weight: 700; }
+  .b-green { background: #dcfce7; color: #166534; } .b-amber { background: #fef3c7; color: #92400e; } .b-red { background: #fee2e2; color: #991b1b; } .b-blue { background: #e0f2fe; color: #075985; } .b-gray { background: #f1f5f9; color: #334155; }
+  .faq dt { font-weight: 700; color: var(--ink); margin-top: 2.2mm; break-after: avoid; }
+  .faq dd { margin: 1mm 0 0 0; }
+</style>
+</head>
+<body>
+
+<!-- ───────────── Cover ───────────── -->
+<section class="cover">
+  <div class="inner">
+    <div class="brand"><img src="img/breathdx-logo.png" alt=""><span>BreathDx</span></div>
+    <div class="kicker">User Manual · Version 1.0</div>
+    <h1 class="title">BreathDx – Non-Invasive Diabetes Monitoring System Using Breath Analysis</h1>
+    <p class="subtitle">A step-by-step guide for medical staff using the web dashboard and for patients using the BreathDx mobile app.</p>
+  </div>
+  <div class="meta">
+    <div><b>Prepared by</b><div>Ed Anthony Medina – Developer<br>Welson Jic Pakiding – System Analyst<br>Kian Balani – Documentation Team</div></div>
+    <div><b>Institution</b><div>Davao del Norte State College<br>Capstone Project – Group BreathDx</div><b style="margin-top:4mm">Date</b><div>December 2026</div></div>
+  </div>
+</section>
+
+<!-- ───────────── Contents ───────────── -->
+<section class="toc">
+  <h1>Contents</h1>
+  <ol id="toc"></ol>
+</section>
+
+<!-- ───────────── 1 Introduction ───────────── -->
+<section class="chapter">
+  <h1 data-toc><span class="num">1</span>Introduction</h1>
+
+  <h2 data-toc><span class="num">1.1</span>About BreathDx</h2>
+  <p>BreathDx estimates a person's diabetes risk from a breath sample instead of a finger-prick blood test. A small breath device measures the acetone in exhaled breath, together with the room temperature and humidity. The system then:</p>
+  <ul>
+    <li>converts the sensor reading to an <b>acetone level</b> in parts per million (ppm);</li>
+    <li>classifies the reading as <span class="badge b-green">Normal</span>, <span class="badge b-amber">Pre-Diabetic</span> or <span class="badge b-red">Diabetic</span>;</li>
+    <li>gives an <b>estimated blood glucose</b> value in mg/dL;</li>
+    <li>shows a health suggestion based on the result.</li>
+  </ul>
+  <p>Results are saved to the patient's record, so medical staff and the patient can both follow changes over time.</p>
+
+  <h2 data-toc><span class="num">1.2</span>Who uses BreathDx</h2>
+  <table>
+    <tr><th style="width:26%">User</th><th>What they do</th><th style="width:28%">Where</th></tr>
+    <tr><td><b>Medical staff</b><br>(doctors, nurses, clinic staff)</td><td>Register an account, create patient accounts, review readings, trends and activity logs, and receive alerts.</td><td>Web dashboard in a browser</td></tr>
+    <tr><td><b>Patient</b></td><td>Signs in with the account created by medical staff, takes breath scans, and follows their own results, trend and health tips.</td><td>BreathDx Android app, or the same app in a browser</td></tr>
+  </table>
+  <p>Medical staff act as the administrators of the system. Patients cannot register themselves; their accounts are always created by medical staff.</p>
+
+  <h2 data-toc><span class="num">1.3</span>Important notice</h2>
+  <div class="warn"><b>BreathDx is a monitoring aid, not a medical diagnosis.</b>BreathDx was built as a capstone project. Its readings and glucose estimates are for health monitoring only and do not replace a laboratory test or a doctor's advice. If a result worries you, or you feel unwell, contact your doctor or healthcare provider.</div>
+</section>
+
+<!-- ───────────── 2 Getting started ───────────── -->
+<section class="chapter">
+  <h1 data-toc><span class="num">2</span>Getting Started</h1>
+
+  <h2 data-toc><span class="num">2.1</span>Web addresses</h2>
+  <table>
+    <tr><th style="width:38%">What</th><th>Address</th></tr>
+    <tr><td>BreathDx website and APK download</td><td><a href="https://breathdx.netlify.app/">https://breathdx.netlify.app/</a></td></tr>
+    <tr><td>Medical staff web dashboard</td><td><a href="https://breathdx.up.railway.app/admin/">https://breathdx.up.railway.app/admin/</a></td></tr>
+    <tr><td>Patient app in a browser</td><td><a href="https://breathdx-mobile.up.railway.app/">https://breathdx-mobile.up.railway.app/</a></td></tr>
+  </table>
+
+  <h2 data-toc><span class="num">2.2</span>System requirements</h2>
+  <table>
+    <tr><th style="width:30%">Component</th><th>Requirement</th></tr>
+    <tr><td>Patient app (Android)</td><td>Android 7.0 or newer, about 150 MB of free storage, internet connection (Wi-Fi or mobile data)</td></tr>
+    <tr><td>Web dashboard and browser app</td><td>A current version of Chrome, Edge, Firefox or Safari on a computer, tablet or phone; internet connection</td></tr>
+    <tr><td>Breath scanning device</td><td>BreathDx device (ESP32 with MQ-138 and DHT22 sensors), set up and powered on by the clinic, with Wi-Fi access</td></tr>
+    <tr><td>Email</td><td>A working email address for each user. Account emails come from BreathDx and may land in the Spam or Promotions folder.</td></tr>
+  </table>
+
+  <h2 data-toc><span class="num">2.3</span>Installing the Android app</h2>
+  <p>The BreathDx app is installed from an APK file instead of the Google Play Store.</p>
+  <ol class="steps">
+    <li>On your Android phone, open <a href="https://breathdx.netlify.app/">breathdx.netlify.app</a> and tap <span class="ui">Download APK</span>. Wait for the download to finish.</li>
+    <li>Open the downloaded file <code>BreathDx-v1.0.0.apk</code> from the notification bar or the Downloads folder.</li>
+    <li>If Android asks for permission, allow <b>Install unknown apps</b> for your browser or file manager, then go back.</li>
+    <li>If Google Play Protect shows a warning, choose <span class="ui">Install anyway</span>. This appears because the app is not distributed through the Play Store.</li>
+    <li>Tap <span class="ui">Install</span>, then <span class="ui">Open</span>. BreathDx is now on your home screen.</li>
+  </ol>
+  <figure class="web"><img src="img/web-landing.jpg" alt="BreathDx website"><figcaption>Figure 2.1 – The BreathDx website with the Android download button</figcaption></figure>
+
+  <h2 data-toc><span class="num">2.4</span>Using BreathDx in a browser</h2>
+  <p>Patients without an Android phone can use the same app in any browser at <a href="https://breathdx-mobile.up.railway.app/">breathdx-mobile.up.railway.app</a>. It has the same screens and features as the installed app. Medical staff always use the web dashboard at <a href="https://breathdx.up.railway.app/admin/">breathdx.up.railway.app/admin</a>.</p>
+</section>
+
+<!-- ───────────── 3 Medical staff ───────────── -->
+<section class="chapter">
+  <h1 data-toc><span class="num">3</span>Medical Staff Guide (Web Dashboard)</h1>
+
+  <h2 data-toc><span class="num">3.1</span>Registering and verifying your email</h2>
+  <ol class="steps">
+    <li>Open the web dashboard and select the <span class="ui">Register</span> tab.</li>
+    <li>Enter your <b>full name</b>, <b>email</b> and a <b>password</b>. The password needs at least 8 characters, including a letter and a number.</li>
+    <li>Click <span class="ui">Register as Provider</span>.</li>
+    <li>Open the email from BreathDx and click the verification link. The link works once and expires after 24 hours.</li>
+    <li>Return to the dashboard and sign in.</li>
+  </ol>
+  <figure class="web"><img src="img/web-register.jpg" alt="Register form"><figcaption>Figure 3.1 – Creating a medical staff account</figcaption></figure>
+  <div class="note"><b>Didn't get the email?</b>Check your Spam folder. If you try to sign in before verifying, the sign-in page offers <span class="ui">Resend verification email</span>; a new email can be requested after a short wait.</div>
+
+  <h2 data-toc><span class="num">3.2</span>Signing in</h2>
+  <p>On the <span class="ui">Login</span> tab, enter your email and password and click <span class="ui">Login as Provider</span>. Use <span class="ui">Show</span> to check the password you typed. If you forgot your password, see section 6.1.</p>
+  <figure class="web"><img src="img/web-login.jpg" alt="Sign-in page"><figcaption>Figure 3.2 – Healthcare provider sign-in page</figcaption></figure>
+
+  <h2 data-toc><span class="num">3.3</span>The dashboard</h2>
+  <p>After signing in you see the <b>Dashboard</b>. The menu on the left opens each part of the system: <span class="ui">Dashboard</span>, <span class="ui">Patients</span>, <span class="ui">Readings</span>, <span class="ui">Trends</span>, <span class="ui">Activity Logs</span> and <span class="ui">Notifications</span>. Your name and the <span class="ui">Logout</span> button are at the bottom.</p>
+  <p>The dashboard shows:</p>
+  <ul>
+    <li><b>Overview</b> numbers: total and active patients, and how many readings are normal, elevated or high;</li>
+    <li>the <b>Review queue</b>: patients who need attention because of missed scans, rising trends or high results;</li>
+    <li><b>Recent readings</b> and each patient's latest reading status;</li>
+    <li><b>Quick access</b> links to patients, readings and trends.</li>
+  </ul>
+  <figure class="web"><img src="img/web-dashboard.jpg" alt="Dashboard"><figcaption>Figure 3.3 – Medical staff dashboard</figcaption></figure>
+
+  <h2 data-toc><span class="num">3.4</span>Adding a patient</h2>
+  <ol class="steps">
+    <li>Open <span class="ui">Patients</span> and click <span class="ui">+ Add Patient</span>.</li>
+    <li>Fill in <b>Full Name</b>, <b>Email</b> and <b>Age</b>, and choose <b>Gender</b> and <b>Diabetes Status</b> (Diabetic, Non-Diabetic or Unknown). <b>Contact</b> is optional.</li>
+    <li>Click <span class="ui">Save Patient</span>.</li>
+  </ol>
+  <figure class="web"><img src="img/web-add-patient.jpg" alt="New patient form"><figcaption>Figure 3.4 – New Patient Account form</figcaption></figure>
+  <p>BreathDx creates the account and <b>emails the patient a temporary password</b>. A green box also shows the email and temporary password once, as a backup. Use <span class="ui">Copy credentials</span> if you need to give them to the patient in person. The password cannot be viewed again after you close the box.</p>
+  <figure class="web"><img src="img/web-patient-created.jpg" alt="Patient created"><figcaption>Figure 3.5 – Confirmation with the temporary credentials (shown once)</figcaption></figure>
+  <div class="note"><b>About temporary passwords</b>A temporary password expires after 72 hours. The patient must replace it with their own password the first time they sign in (section 4.1).</div>
+
+  <h2 data-toc><span class="num">3.5</span>Viewing a patient and resetting their password</h2>
+  <p>The <b>Patients</b> page lists every patient with their latest estimated glucose and reading status. You can:</p>
+  <ul>
+    <li><b>search</b> by name or Patient ID;</li>
+    <li><b>filter</b> by glucose status or by the date of the latest test (<b>Latest test from / to</b>);</li>
+    <li>click <span class="ui">View Details</span> to see the patient's profile, contact details and latest reading;</li>
+    <li>click <span class="ui">Delete</span> to remove a patient. You will be asked to confirm.</li>
+  </ul>
+  <p>If a patient forgets their password or the temporary password expired, open <span class="ui">View Details</span> and choose <span class="ui">Reset patient password</span>. Leave the field blank to generate a new temporary password, then click <span class="ui">Confirm reset</span>. The new temporary password is emailed to the patient.</p>
+  <figure class="web"><img src="img/web-patient-detail.jpg" alt="Patient details"><figcaption>Figure 3.6 – Patient details with the password reset option</figcaption></figure>
+
+  <h2 data-toc><span class="num">3.6</span>Readings</h2>
+  <p>The <b>Readings</b> page lists every breath reading: patient, acetone (ppm), temperature, humidity, diabetes level, estimated glucose, health suggestion and the date and time taken. A reading recorded by mistake can be deleted; deletions are recorded in the activity log.</p>
+  <figure class="web"><img src="img/web-readings.jpg" alt="Readings"><figcaption>Figure 3.7 – Readings page</figcaption></figure>
+
+  <h2 data-toc><span class="num">3.7</span>Trends</h2>
+  <p>The <b>Trends</b> page shows the daily average breath acetone across all patients, and the latest 60 tests of a selected patient. Use it to see whether a patient's results are rising, falling or stable.</p>
+  <figure class="web"><img src="img/web-trends.jpg" alt="Trends"><figcaption>Figure 3.8 – Trends page</figcaption></figure>
+
+  <h2 data-toc><span class="num">3.8</span>Activity Logs</h2>
+  <p><b>Activity Logs</b> is the audit trail of the system. It records sign-ins and sign-outs (including failed attempts), registrations, email verifications, password changes and resets, patients added or deleted, scans started and stopped, and readings saved, rejected or deleted.</p>
+  <ul>
+    <li>Each entry shows the user, role, action, module, description, date and time, and status.</li>
+    <li>Search by text, or filter by role, module, action, status and date range.</li>
+    <li>You see your own activity and the activity of your patients.</li>
+    <li>Entries cannot be edited or deleted by anyone.</li>
+  </ul>
+  <figure class="web"><img src="img/web-activity-logs.jpg" alt="Activity logs"><figcaption>Figure 3.9 – Activity Logs</figcaption></figure>
+
+  <h2 data-toc><span class="num">3.9</span>Notifications</h2>
+  <p>Notifications arrive in real time, without refreshing the page. A small pop-up appears and the bell shows the number of unread notifications. You are notified when, for example:</p>
+  <ul>
+    <li>a patient starts a scan, or a new reading arrives (including readings that need review);</li>
+    <li>a reading fails or is deleted;</li>
+    <li>a patient account is created, a patient sets their own password, or a patient password is reset;</li>
+    <li>someone fails to sign in to your account, or your password is changed;</li>
+    <li>a patient has not scanned for 7 days.</li>
+  </ul>
+  <p>Open <span class="ui">Notifications</span> to see the list. Use <span class="ui">Mark read</span> on one item, or <span class="ui">Mark all as read</span>.</p>
+  <figure class="web"><img src="img/web-notifications.jpg" alt="Notifications"><figcaption>Figure 3.10 – Notifications panel</figcaption></figure>
+
+  <h2 data-toc><span class="num">3.10</span>Signing out</h2>
+  <p>Click <span class="ui">Logout</span> at the bottom of the menu. Always sign out on shared computers.</p>
+</section>
+
+<!-- ───────────── 4 Patient ───────────── -->
+<section class="chapter">
+  <h1 data-toc><span class="num">4</span>Patient Guide (Mobile App)</h1>
+
+  <h2 data-toc><span class="num">4.1</span>Signing in for the first time</h2>
+  <p>Your healthcare provider creates your account. You will receive an email from BreathDx with your <b>temporary password</b>.</p>
+  <ol class="steps">
+    <li>Open the BreathDx app (or the browser version).</li>
+    <li>Enter your email and the temporary password, then tap <span class="ui">Login as Patient</span>.</li>
+    <li>On <b>Create your new password</b>, enter the temporary password again, then your new password twice. Use at least 8 characters with a letter and a number.</li>
+    <li>Tap <span class="ui">Save and continue</span>. You are now signed in.</li>
+  </ol>
+  <div class="phones two">
+    <figure><img src="img/mobile-login.jpg" alt="Sign in"><figcaption>Figure 4.1 – Patient sign-in</figcaption></figure>
+    <figure><img src="img/mobile-change-password.jpg" alt="Create new password"><figcaption>Figure 4.2 – Creating your own password</figcaption></figure>
+  </div>
+  <div class="note"><b>Temporary password expired?</b>It is valid for 72 hours. Ask your healthcare provider to reset it; a new one will be emailed to you.</div>
+
+  <h2 data-toc><span class="num">4.2</span>Signing in next time</h2>
+  <p>Enter your email and your own password and tap <span class="ui">Login as Patient</span>. Tap <span class="ui">Show</span> to check what you typed. If you forgot your password, tap <span class="ui">Forgot password?</span> (section 6.2).</p>
+
+  <h2 data-toc><span class="num">4.3</span>Home screen</h2>
+  <p>The home screen shows your <b>latest reading</b> (estimated glucose and its band), your acetone level, temperature and humidity, your 7-day average, total number of scans, your trend, wellness suggestions and recent scans.</p>
+  <p>The bar at the bottom opens <b>Home</b>, <b>Results</b>, <b>Scan</b> (the round button in the middle), <b>Trend</b> and <b>Tips</b>. The bell at the top shows notifications; the button next to it signs you out.</p>
+  <div class="phones two">
+    <figure><img src="img/mobile-dashboard.jpg" alt="Home"><figcaption>Figure 4.3 – Home screen</figcaption></figure>
+    <figure><img src="img/mobile-scan-sheet.jpg" alt="Scan"><figcaption>Figure 4.4 – Starting a breath scan</figcaption></figure>
+  </div>
+
+  <h2 data-toc><span class="num">4.4</span>Taking a breath scan</h2>
+  <ol class="steps">
+    <li>Make sure the breath device is switched on and has warmed up (see chapter 5).</li>
+    <li>Tap the round <span class="ui">Scan</span> button in the middle of the bottom bar.</li>
+    <li>Tap <span class="ui">Start my scan</span>. The app shows <b>Waiting for your device…</b>.</li>
+    <li>Press the button on the device and breathe as described in section 5.2.</li>
+    <li>When the reading is saved, you receive a <b>Your breath scan is complete</b> notification and the home screen shows your new result.</li>
+  </ol>
+  <p>Tap <span class="ui">Keep scanning in background</span> to close the panel while waiting, or <span class="ui">Cancel my scan</span> to stop.</p>
+
+  <h2 data-toc><span class="num">4.5</span>My Results</h2>
+  <p><b>Results</b> lists all your breath scans, newest first. Each shows the acetone level, the estimated glucose and its band, temperature, humidity, the date and time, and a health suggestion.</p>
+
+  <h2 data-toc><span class="num">4.6</span>My Trend</h2>
+  <p><b>Trend</b> shows a chart of your acetone readings over the last 30 days and a history list, so you can see whether your results are going up or down.</p>
+  <div class="phones">
+    <figure><img src="img/mobile-results.jpg" alt="Results"><figcaption>Figure 4.5 – My Results</figcaption></figure>
+    <figure><img src="img/mobile-trend.jpg" alt="Trend"><figcaption>Figure 4.6 – My Trend</figcaption></figure>
+    <figure><img src="img/mobile-tips.jpg" alt="Tips"><figcaption>Figure 4.7 – Health Tips</figcaption></figure>
+  </div>
+
+  <h2 data-toc><span class="num">4.7</span>Health Tips</h2>
+  <p><b>Tips</b> gives advice on diet, activity, hydration and general wellness. The tips follow your latest result, so they change as your readings change.</p>
+
+  <h2 data-toc><span class="num">4.8</span>Notifications</h2>
+  <p>Tap the bell at the top of the home screen. You are notified when a scan is complete, when your password changes, if someone fails to sign in to your account, and if you have not scanned for 7 days. Use <span class="ui">Unread</span> to see only new items, <span class="ui">Mark read</span> on one item, or <span class="ui">Mark all as read</span>.</p>
+  <div class="phones two">
+    <figure><img src="img/mobile-notifications.jpg" alt="Notifications"><figcaption>Figure 4.8 – Notifications</figcaption></figure>
+  </div>
+  <div class="warn"><b>"Failed sign-in attempt" that was not you?</b>Change your password right away (section 6.2) and tell your healthcare provider.</div>
+
+  <h2 data-toc><span class="num">4.9</span>Signing out</h2>
+  <p>Tap the sign-out button next to the bell at the top of the home screen.</p>
+</section>
+
+<!-- ───────────── 5 Device ───────────── -->
+<section class="chapter">
+  <h1 data-toc><span class="num">5</span>Using the Breath Device</h1>
+  <p>The BreathDx device is set up by the clinic. It must be powered on, connected to Wi-Fi and warmed up before a scan.</p>
+
+  <h2 data-toc><span class="num">5.1</span>Before scanning</h2>
+  <ul>
+    <li>After switching on, let the device <b>warm up for at least 3 minutes</b> in clean room air. Do not breathe on it during warm-up.</li>
+    <li>Keep fans, open windows, perfume, alcohol and hand sanitizer away from the sensor. They can affect the reading.</li>
+    <li>For results you can compare, scan at a similar time of day and avoid eating, drinking or smoking just before.</li>
+  </ul>
+
+  <h2 data-toc><span class="num">5.2</span>Taking a sample</h2>
+  <ol class="steps">
+    <li>Start the scan in the app first (section 4.4).</li>
+    <li>Press the button on the device.</li>
+    <li>For about <b>5 seconds</b> the device measures the room air. Do not breathe on it.</li>
+    <li>When the device is ready, <b>breathe out steadily for 6 to 8 seconds</b> with your lips 2 to 3 cm from the sensor. Do not touch the sensor.</li>
+    <li>The device sends the reading. Your result appears in the app within a few seconds.</li>
+  </ol>
+  <div class="tip"><b>Good technique</b>Breathe <b>out</b> toward the sensor; breathing in over it does not work. One long, steady breath works better than several short ones.</div>
+  <div class="note"><b>"No clear breath detected"</b>If the breath was too weak, the device does not save a reading. Wait a few seconds and start the scan again, breathing a little closer to the sensor.</div>
+</section>
+
+<!-- ───────────── 6 Passwords ───────────── -->
+<section class="chapter">
+  <h1 data-toc><span class="num">6</span>Passwords and Account Security</h1>
+
+  <h2 data-toc><span class="num">6.1</span>Forgot password (medical staff)</h2>
+  <ol class="steps">
+    <li>On the sign-in page, click <span class="ui">Forgot password?</span>.</li>
+    <li>Enter the email you registered with and click <span class="ui">Email me a reset link</span>.</li>
+    <li>Open the email and click the link. It works once and expires after 30 minutes.</li>
+    <li>Enter your new password twice and click <span class="ui">Save new password</span>, then click <span class="ui">Go to sign in</span>.</li>
+  </ol>
+
+  <h2 data-toc><span class="num">6.2</span>Forgot password (patients)</h2>
+  <ol class="steps">
+    <li>On the app's sign-in screen, tap <span class="ui">Forgot password?</span>.</li>
+    <li>Enter your email and tap <span class="ui">Email me a reset link</span>.</li>
+    <li>Open the email on your phone and tap the link (valid for 30 minutes, once).</li>
+    <li>Enter your new password twice and tap <span class="ui">Save new password</span>. Then return to the BreathDx app and sign in.</li>
+  </ol>
+  <div class="phones two">
+    <figure><img class="crop" src="img/mobile-forgot.jpg" alt="Forgot password"><figcaption>Figure 6.1 – Forgot password (app)</figcaption></figure>
+  </div>
+  <p>For privacy, BreathDx shows the same message whether or not the email is registered. If no email arrives, check the address and your Spam folder.</p>
+
+  <h2 data-toc><span class="num">6.3</span>Keeping your account safe</h2>
+  <ul>
+    <li>Use a password of at least 8 characters with letters and numbers, and do not reuse it on other sites.</li>
+    <li>Never share your password. BreathDx staff will never ask for it.</li>
+    <li>Using a reset link cancels older reset links and any temporary password.</li>
+    <li>Sign out on shared devices.</li>
+  </ul>
+</section>
+
+<!-- ───────────── 7 Results ───────────── -->
+<section class="chapter">
+  <h1 data-toc><span class="num">7</span>Understanding Your Results</h1>
+
+  <h2 data-toc><span class="num">7.1</span>Breath acetone level</h2>
+  <table>
+    <tr><th style="width:28%">Level</th><th style="width:24%">Acetone (ppm)</th><th>What it means</th></tr>
+    <tr><td><span class="badge b-green">Normal</span></td><td>below 1.8</td><td>Within the normal range. Keep a healthy lifestyle and continue monitoring.</td></tr>
+    <tr><td><span class="badge b-amber">Pre-Diabetic</span></td><td>1.8 to below 3.5</td><td>Elevated. May indicate early metabolic changes. Reduce sugar and carbohydrates, stay active, and ask your provider about a blood glucose test.</td></tr>
+    <tr><td><span class="badge b-red">Diabetic</span></td><td>3.5 and above</td><td>High. May indicate poor glucose control or early ketosis. Consult your healthcare provider promptly.</td></tr>
+  </table>
+
+  <h2 data-toc><span class="num">7.2</span>Estimated blood glucose</h2>
+  <p>The estimated glucose (mg/dL) is calculated by a machine-learning model from the breath reading. It is an <b>experimental estimate</b>, not a blood test result.</p>
+  <table>
+    <tr><th style="width:34%">Band</th><th>Estimated glucose (mg/dL)</th></tr>
+    <tr><td><span class="badge b-blue">Low</span></td><td>below 70</td></tr>
+    <tr><td><span class="badge b-green">Normal</span></td><td>70 – 109</td></tr>
+    <tr><td><span class="badge b-amber">Borderline</span></td><td>110 – 180</td></tr>
+    <tr><td><span class="badge b-red">High</span></td><td>181 – 314</td></tr>
+    <tr><td><span class="badge b-red">Danger – High</span></td><td>315 and above</td></tr>
+    <tr><td><span class="badge b-gray">Review required</span></td><td>The estimate could not be classified; medical staff should review the reading.</td></tr>
+  </table>
+  <div class="warn"><b>Remember</b>One reading alone is not a diagnosis. Look at the trend over several scans and follow your healthcare provider's advice.</div>
+</section>
+
+<!-- ───────────── 8 Troubleshooting ───────────── -->
+<section class="chapter">
+  <h1 data-toc><span class="num">8</span>Troubleshooting and FAQ</h1>
+  <dl class="faq">
+    <dt>The app says it cannot reach the server.</dt>
+    <dd>Check that your phone has internet (Wi-Fi or mobile data) and try again. If it continues, open <a href="https://breathdx-mobile.up.railway.app/">breathdx-mobile.up.railway.app</a> in a browser to check whether the system is online.</dd>
+
+    <dt>Android says "App not installed".</dt>
+    <dd>Make sure you have enough free storage and that the download finished completely. Download the APK again from the BreathDx website and retry.</dd>
+
+    <dt>I didn't receive the verification, temporary password or reset email.</dt>
+    <dd>Wait a few minutes and check the Spam or Promotions folder. Check that the email address is spelled correctly. Medical staff can resend the verification email from the sign-in page; patients can ask their provider to reset their password.</dd>
+
+    <dt>My temporary password doesn't work.</dt>
+    <dd>Temporary passwords expire after 72 hours and stop working once you set your own password or use a reset link. Ask your healthcare provider to reset it.</dd>
+
+    <dt>The reset link says it is invalid or expired.</dt>
+    <dd>Reset links work once and expire after 30 minutes, and requesting a new link cancels older ones. Request a new link and use the newest email.</dd>
+
+    <dt>I can't sign in to the web dashboard after registering.</dt>
+    <dd>Medical staff must verify their email first. Click the link in the verification email, or use <span class="ui">Resend verification email</span>.</dd>
+
+    <dt>My scan keeps waiting for the device.</dt>
+    <dd>Check that the device is powered on, connected to Wi-Fi and fully warmed up, then press its button. If nothing happens, tap <span class="ui">Cancel my scan</span>, wait a minute, and start again.</dd>
+
+    <dt>My scan was rejected.</dt>
+    <dd>The device did not detect enough breath ("No clear breath detected"). Breathe out steadily for 6 to 8 seconds, 2 to 3 cm from the sensor, and try again.</dd>
+
+    <dt>My result looks unusual.</dt>
+    <dd>Perfume, alcohol, sanitizer, food and drinks can affect the sensor. Wait 15 minutes in clean air and scan again. Discuss any worrying result with your healthcare provider.</dd>
+  </dl>
+
+</section>
+
+<!-- ───────────── 9 Help ───────────── -->
+<section class="chapter">
+  <h1 data-toc><span class="num">9</span>Getting Help</h1>
+  <div class="avoid">
+  <p>Patients should contact their healthcare provider for account and health questions. For technical problems, contact the BreathDx development team at Davao del Norte State College:</p>
+  <table>
+    <tr><th>Name</th><th>Role</th></tr>
+    <tr><td>Ed Anthony Medina</td><td>Developer</td></tr>
+    <tr><td>Welson Jic Pakiding</td><td>System Analyst</td></tr>
+    <tr><td>Kian Balani</td><td>Documentation Team</td></tr>
+  </table>
+  </div>
+  <div class="note"><b>Latest version of this manual</b>Download the newest copy from the BreathDx website at <a href="https://breathdx.netlify.app/">breathdx.netlify.app</a>.</div>
+</section>
+
+<script>
+  // Build the table of contents from the headings; page numbers are filled in by the build script.
+  const toc = document.getElementById('toc');
+  document.querySelectorAll('[data-toc]').forEach((h, i) => {
+    const id = 'h' + i; h.id = id;
+    const li = document.createElement('li');
+    li.className = h.tagName === 'H1' ? 'ch' : 'sec';
+    const pages = (window.TOC_PAGES || {});
+    li.innerHTML = `<span class="t">${h.innerText.replace(/^(\d+(\.\d+)?)/, '$1  ')}</span><span class="dots"></span><span class="pg">${pages[id] || ''}</span>`;
+    toc.appendChild(li);
+  });
+</script>
+</body>
+</html>
