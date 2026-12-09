@@ -22,6 +22,7 @@ results, trends and health tips.
 | API health check | https://breathdx.up.railway.app/health |
 | Landing page and APK download | https://breathdx.netlify.app/ (APK: https://breathdx.netlify.app/downloads/BreathDx-v1.0.0.apk) |
 | User manual (PDF) | https://breathdx.netlify.app/downloads/BreathDx-User-Manual.pdf (copy in [docs/](docs/BreathDx-User-Manual.pdf)) |
+| Demo video | https://breathdx.netlify.app/downloads/BreathDx-Demo-Video.mp4 (also plays on the landing page; script in [docs/demo-video/](docs/demo-video/script.md)) |
 
 The test accounts for evaluation are given in the LMS submission (Section V table), not in
 this repository. To create test accounts on your own copy, see

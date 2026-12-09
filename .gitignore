@@ -17,6 +17,8 @@ mobile-release/
 .playwright-cli/
 *.zip
 *.apk
+# Demo video: large; kept locally and hosted on Netlify (landing/downloads/)
+*.mp4
 *.pem
 .env.*
 !.env.example

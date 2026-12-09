@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BreathDx promo</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #e6f1fb; }
+  body { font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; color: #0f172a; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(1200px 800px at 15% 10%, #f4f9ff 0%, transparent 60%), linear-gradient(135deg, #eaf4fd 0%, #d8ebfb 50%, #c7e2f8 100%); }
+  .blob { position: absolute; border-radius: 50%; will-change: transform; }
+  .b1 { width: 1100px; height: 1100px; left: -400px; top: 180px; background: radial-gradient(circle, rgba(159,211,247,.6) 0%, rgba(159,211,247,0) 65%); animation: drift1 26s ease-in-out 0s infinite alternate; }
+  .b2 { width: 1000px; height: 1000px; right: -360px; top: -400px; background: radial-gradient(circle, rgba(196,181,253,.38) 0%, rgba(196,181,253,0) 65%); animation: drift2 30s ease-in-out 0s infinite alternate; }
+  .b3 { width: 900px; height: 900px; right: 100px; bottom: -460px; background: radial-gradient(circle, rgba(167,243,208,.38) 0%, rgba(167,243,208,0) 65%); animation: drift1 34s ease-in-out 0s infinite alternate-reverse; }
+  @keyframes drift1 { from { transform: translate(0,0) } to { transform: translate(260px,-120px) } }
+  @keyframes drift2 { from { transform: translate(0,0) } to { transform: translate(-220px,160px) } }
+
+  .scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+  .abs { position: absolute; }
+  .center-x { left: 50%; transform: translateX(-50%); }
+
+  /* Typography */
+  .kicker { font-size: 22px; font-weight: 800; letter-spacing: 6px; text-transform: uppercase; color: #0369a1; }
+  .title { font-size: 72px; font-weight: 800; letter-spacing: -2px; line-height: 1.05; color: #102a5c; }
+  .title .hl { color: #0284c7; }
+  .sub { font-size: 30px; font-weight: 500; color: #475569; line-height: 1.4; }
+  .pill { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 999px; background: rgba(255,255,255,.85); box-shadow: 0 10px 30px rgba(15,42,90,.12); font-size: 24px; font-weight: 700; color: #0f172a; }
+  .pill .dot { width: 12px; height: 12px; border-radius: 50%; background: #10b981; }
+
+  /* Devices */
+  .phone { position: absolute; width: 360px; height: 779px; border-radius: 56px; background: #0f172a; padding: 13px; box-shadow: 0 40px 80px rgba(15,42,90,.30), inset 0 0 0 2px #334155; }
+  .phone .scr { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #f5f7fa; }
+  .phone .scr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .phone .notch { position: absolute; top: 24px; left: 50%; width: 96px; height: 26px; margin-left: -48px; border-radius: 14px; background: #0f172a; z-index: 5; }
+  .laptop { position: absolute; width: 1240px; }
+  .laptop .lid { position: relative; width: 1240px; height: 798px; border-radius: 28px 28px 10px 10px; background: #0f172a; padding: 22px 22px 26px; box-shadow: 0 40px 90px rgba(15,42,90,.30); }
+  .laptop .scr { position: relative; width: 100%; height: 100%; border-radius: 8px; overflow: hidden; background: #fff; }
+  .laptop .scr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .laptop .base { width: 1400px; height: 30px; margin-left: -80px; border-radius: 0 0 26px 26px; background: linear-gradient(#cbd5e1, #94a3b8); box-shadow: 0 20px 40px rgba(15,42,90,.25); }
+  .laptop .base::after { content: ''; display: block; width: 220px; height: 10px; margin: 0 auto; border-radius: 0 0 10px 10px; background: #64748b; }
+
+  .card { position: absolute; background: #fff; border-radius: 28px; box-shadow: 0 30px 70px rgba(15,42,90,.18); }
+  .toast { position: absolute; width: 460px; padding: 20px 24px; border-radius: 22px; background: #fff; box-shadow: 0 20px 50px rgba(15,42,90,.20); display: flex; gap: 16px; align-items: flex-start; }
+  .toast .ic { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: #fff; }
+  .toast b { display: block; font-size: 21px; color: #0f172a; margin-bottom: 4px; }
+  .toast span { font-size: 17px; color: #475569; line-height: 1.35; }
+  .tag { position: absolute; padding: 14px 22px; border-radius: 18px; background: #fff; box-shadow: 0 16px 40px rgba(15,42,90,.16); font-size: 24px; font-weight: 700; color: #0f172a; white-space: nowrap; }
+  .tag small { display: block; font-size: 16px; font-weight: 600; color: #0369a1; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .tap { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; background: rgba(2,132,199,.25); border: 4px solid rgba(255,255,255,.95); box-shadow: 0 6px 20px rgba(15,42,90,.35); z-index: 20; }
+
+  /* Keyframes */
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes fadeUp { from { opacity: 0; translate: 0 40px } to { opacity: 1; translate: 0 0 } }
+  @keyframes fadeDown { from { opacity: 0; translate: 0 -40px } to { opacity: 1; translate: 0 0 } }
+  @keyframes slideL { from { opacity: 0; translate: -120px 0 } to { opacity: 1; translate: 0 0 } }
+  @keyframes slideR { from { opacity: 0; translate: 120px 0 } to { opacity: 1; translate: 0 0 } }
+  @keyframes pop { 0% { opacity: 0; scale: .6 } 70% { opacity: 1; scale: 1.06 } 100% { opacity: 1; scale: 1 } }
+  @keyframes rise { from { opacity: 0; translate: 0 220px } to { opacity: 1; translate: 0 0 } }
+  @keyframes zoomSlow { from { transform: scale(1) } to { transform: scale(1.12) } }
+  @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-16px) } }
+  @keyframes draw { from { stroke-dashoffset: 1600 } to { stroke-dashoffset: 0 } }
+  @keyframes tapIn { 0% { opacity: 0; transform: scale(1.8) } 40% { opacity: 1; transform: scale(1) } 70% { opacity: 1; transform: scale(.85) } 100% { opacity: 0; transform: scale(1.3) } }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  @keyframes flow { from { stroke-dashoffset: 60 } to { stroke-dashoffset: 0 } }
+  @keyframes ringFill { from { stroke-dashoffset: 534 } to { stroke-dashoffset: 0 } }
+  @keyframes breathPuff { 0% { opacity: 0; transform: translate(0,0) scale(.5) } 15% { opacity: .9 } 100% { opacity: 0; transform: translate(330px,-10px) scale(1.6) } }
+  @keyframes lean { from { transform: rotate(0deg) translateX(0) } to { transform: rotate(4deg) translateX(30px) } }
+  @keyframes chest { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(.97) } }
+  @keyframes fly { 0% { opacity: 0; offset-distance: 0% } 10% { opacity: 1 } 90% { opacity: 1 } 100% { opacity: 0; offset-distance: 100% } }
+  @keyframes glowG { from { box-shadow: 0 0 0 0 rgba(16,185,129,.0) } to { box-shadow: 0 0 60px 20px rgba(16,185,129,.45) } }
+  @keyframes underline { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+  @keyframes pulse { 0%,100% { scale: 1 } 50% { scale: 1.06 } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <!-- S01: logo from breath waves -->
+  <section class="scene" data-id="s01">
+    <svg class="abs" style="left:0;top:300px" width="1920" height="480" viewBox="0 0 1920 480" fill="none">
+      <path d="M-20 240 C 240 120, 480 360, 760 240 S 1240 120, 1940 240" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-dasharray="1600 1600" data-a="draw 2.2 0.0 ease-out" opacity=".55"/>
+      <path d="M-20 290 C 260 190, 520 400, 800 290 S 1300 170, 1940 290" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round" stroke-dasharray="1600 1600" data-a="draw 2.4 0.2 ease-out" opacity=".4"/>
+      <path d="M-20 190 C 220 80, 460 300, 720 190 S 1200 80, 1940 190" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" stroke-dasharray="1600 1600" data-a="draw 2.4 0.35 ease-out" opacity=".45"/>
+    </svg>
+    <div class="abs" style="left:0;right:0;top:330px;text-align:center">
+      <div style="display:inline-flex;align-items:center;gap:34px" data-a="pop 1.0 0.9">
+        <img src="assets/breathdx-logo.png" style="width:190px;height:190px;border-radius:52px;box-shadow:0 30px 60px rgba(2,132,199,.35)">
+        <span style="font-size:136px;font-weight:800;letter-spacing:-4px;color:#0f172a">BreathDx</span>
+      </div>
+      <div class="sub" style="margin-top:34px;font-size:34px" data-a="fadeUp .8 2.0">Non-invasive diabetes monitoring using breath analysis</div>
+    </div>
+  </section>
+
+  <!-- S02: No needles -->
+  <section class="scene" data-id="s02">
+    <div class="abs" style="left:0;right:0;top:250px;text-align:center">
+      <div class="title" style="font-size:118px" data-a="fadeUp .6 0.45">No needles.</div>
+      <div class="title" style="font-size:118px;margin-top:10px" data-a="fadeUp .6 1.35">No finger-pricks.</div>
+      <div style="display:inline-block;position:relative;margin-top:10px" data-a="pop .8 2.5">
+        <div class="title" style="font-size:118px"><span class="hl">Just one breath.</span></div>
+        <div style="height:12px;border-radius:6px;background:linear-gradient(90deg,#38bdf8,#0284c7);transform-origin:left" data-a="underline .8 3.0 ease-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S03: three phones -->
+  <section class="scene" data-id="s03">
+    <div class="abs" style="left:0;right:0;top:70px;text-align:center">
+      <div class="kicker" data-a="fadeDown .6 0.3">Meet BreathDx</div>
+      <div class="title" style="margin-top:14px" data-a="fadeDown .7 0.5">Diabetes monitoring, <span class="hl">one breath away</span></div>
+    </div>
+    <div class="abs" style="left:420px;top:330px;transform:rotate(-8deg)"><div data-a="rise 1.0 1.0 cubic-bezier(.2,.8,.2,1)"><div style="animation:bob 6s ease-in-out 0s infinite"><div class="phone" style="position:relative;width:300px;height:649px;border-radius:48px;padding:11px"><div class="scr" style="border-radius:38px"><img src="assets/s/mobile-results.png"></div></div></div></div></div>
+    <div class="abs" style="left:1200px;top:330px;transform:rotate(8deg)"><div data-a="rise 1.0 1.25 cubic-bezier(.2,.8,.2,1)"><div style="animation:bob 6s ease-in-out -2s infinite"><div class="phone" style="position:relative;width:300px;height:649px;border-radius:48px;padding:11px"><div class="scr" style="border-radius:38px"><img src="assets/s/mobile-trend.png"></div></div></div></div></div>
+    <div class="abs" style="left:780px;top:260px"><div data-a="rise 1.0 0.75 cubic-bezier(.2,.8,.2,1)"><div style="animation:bob 6s ease-in-out -4s infinite"><div class="phone" style="position:relative"><div class="notch"></div><div class="scr"><img src="assets/s/mobile-dashboard.png"></div></div></div></div></div>
+  </section>
+
+  <!-- S04: how it works -->
+  <section class="scene" data-id="s04">
+    <div class="abs" style="left:0;right:0;top:90px;text-align:center">
+      <div class="kicker" data-a="fadeDown .6 0.2">How it works</div>
+      <div class="title" style="margin-top:14px" data-a="fadeDown .7 0.35">From breath to result <span class="hl">in seconds</span></div>
+    </div>
+    <svg class="abs" style="left:0;top:0" width="1920" height="1080" fill="none">
+      <path d="M470 600 H 690" stroke="#0284c7" stroke-width="6" stroke-dasharray="14 16" stroke-linecap="round" data-a="fadeIn .4 2.0"/>
+      <path d="M930 600 H 1150" stroke="#0284c7" stroke-width="6" stroke-dasharray="14 16" stroke-linecap="round" data-a="fadeIn .4 4.2"/>
+      <path d="M1390 600 H 1610" stroke="#0284c7" stroke-width="6" stroke-dasharray="14 16" stroke-linecap="round" data-a="fadeIn .4 6.0"/>
+    </svg>
+    <div class="card abs" style="left:230px;top:470px;width:240px;height:260px;text-align:center;padding-top:34px" data-a="pop .7 0.9">
+      <svg width="110" height="110" viewBox="0 0 110 110" fill="none"><path d="M15 40 C 35 20, 55 60, 75 40 S 95 30, 100 40" stroke="#0ea5e9" stroke-width="8" stroke-linecap="round"/><path d="M15 62 C 35 42, 55 82, 75 62 S 95 52, 100 62" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/><path d="M15 84 C 35 64, 55 104, 75 84 S 95 74, 100 84" stroke="#7dd3fc" stroke-width="8" stroke-linecap="round"/></svg>
+      <div style="font-size:28px;font-weight:800;margin-top:12px">Your breath</div>
+    </div>
+    <div class="card abs" style="left:690px;top:450px;width:240px;height:300px;text-align:center;padding-top:30px" data-a="pop .7 2.2">
+      <div style="width:120px;height:120px;margin:0 auto;border-radius:30px;background:linear-gradient(145deg,#1e293b,#0f172a);display:grid;place-items:center"><div style="width:58px;height:58px;border-radius:50%;background:repeating-radial-gradient(circle,#94a3b8 0 3px,#475569 3px 6px);box-shadow:0 0 0 6px #334155"></div></div>
+      <div style="font-size:28px;font-weight:800;margin-top:16px">Breath device</div>
+      <div style="font-size:18px;color:#475569;margin-top:6px;line-height:1.4">Acetone · Temperature<br>Humidity</div>
+    </div>
+    <div class="card abs" style="left:1150px;top:470px;width:240px;height:260px;text-align:center;padding-top:34px" data-a="pop .7 4.4">
+      <svg width="120" height="100" viewBox="0 0 120 100"><path d="M34 82 H 92 a 22 22 0 0 0 0 -44 a 30 30 0 0 0 -56 -6 a 20 20 0 0 0 -2 50 z" fill="#e0f2fe" stroke="#0284c7" stroke-width="6" stroke-linejoin="round"/><path d="M48 58 l 10 10 l 20 -22" stroke="#0284c7" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div style="font-size:28px;font-weight:800;margin-top:12px">BreathDx cloud</div>
+      <div style="font-size:18px;color:#475569;margin-top:6px">Analysis + glucose model</div>
+    </div>
+    <div class="abs" style="left:1610px;top:395px" data-a="pop .7 6.2">
+      <div class="phone" style="position:relative;width:190px;height:411px;border-radius:34px;padding:8px"><div class="scr" style="border-radius:27px"><img src="assets/s/mobile-dashboard.png"></div></div>
+    </div>
+    <div class="tag" style="left:1560px;top:830px;text-align:center" data-a="fadeUp .6 6.8"><small>Estimated glucose</small>104 mg/dL · Normal</div>
+  </section>
+
+  <!-- S05: staff register + verify -->
+  <section class="scene" data-id="s05">
+    <div class="abs" style="left:110px;top:80px">
+      <div class="kicker" data-a="fadeDown .6 0.2">For medical staff</div>
+      <div class="title" style="margin-top:10px;font-size:64px" data-a="fadeDown .7 0.35">Register &amp; <span class="hl">verify your email</span></div>
+    </div>
+    <div class="laptop" style="left:110px;top:240px;transform:scale(.82);transform-origin:top left" data-a="slideL .9 0.4 cubic-bezier(.2,.8,.2,1)"><div class="lid"><div class="scr"><img src="assets/s/web-register.png"></div></div><div class="base"></div></div>
+    <div class="card abs" style="left:1240px;top:330px;width:560px;padding:40px" data-a="slideR .9 1.8 cubic-bezier(.2,.8,.2,1)">
+      <div style="display:flex;align-items:center;gap:16px"><img src="assets/breathdx-logo.png" style="width:56px;height:56px;border-radius:16px"><b style="font-size:28px">BreathDx</b></div>
+      <div style="font-size:34px;font-weight:800;margin-top:28px">Verify your email</div>
+      <div style="font-size:20px;color:#475569;margin-top:10px;line-height:1.5">Confirm your address to activate your BreathDx provider account. This link expires in 24 hours.</div>
+      <div style="margin-top:26px;display:inline-block;padding:16px 30px;border-radius:14px;background:#0284c7;color:#fff;font-size:22px;font-weight:700">Verify email</div>
+      <div class="abs" style="right:34px;bottom:34px;width:76px;height:76px;border-radius:50%;background:#10b981;display:grid;place-items:center;color:#fff;font-size:44px;font-weight:800" data-a="pop .6 3.6">✓</div>
+    </div>
+  </section>
+
+  <!-- S06: dashboard -->
+  <section class="scene" data-id="s06">
+    <div class="abs" style="left:0;right:0;top:60px;text-align:center">
+      <div class="kicker" data-a="fadeDown .6 0.2">Web dashboard</div>
+      <div class="title" style="margin-top:10px;font-size:64px" data-a="fadeDown .7 0.35">Every patient <span class="hl">at a glance</span></div>
+    </div>
+    <div class="laptop" style="left:340px;top:215px;transform:scale(.93);transform-origin:top center" data-a="fadeUp .9 0.3 cubic-bezier(.2,.8,.2,1)"><div class="lid"><div class="scr"><img src="assets/s/web-dashboard.png" style="transform-origin:30% 10%" data-a="zoomSlow 6.5 0.6 linear"></div></div><div class="base"></div></div>
+    <div class="tag" style="left:120px;top:420px" data-a="slideL .6 2.2"><small>Overview</small>Patients &amp; readings</div>
+    <div class="tag" style="left:1560px;top:640px" data-a="slideR .6 3.6"><small>Review queue</small>Who needs attention</div>
+  </section>
+
+  <!-- S07: add patient -->
+  <section class="scene" data-id="s07">
+    <div class="abs" style="left:0;right:0;top:60px;text-align:center">
+      <div class="kicker" data-a="fadeDown .6 0.2">Patients</div>
+      <div class="title" style="margin-top:10px;font-size:64px" data-a="fadeDown .7 0.35">Add a patient <span class="hl">in seconds</span></div>
+    </div>
+    <div class="laptop" style="left:340px;top:215px;transform:scale(.93);transform-origin:top center" data-a="fadeUp .9 0.3 cubic-bezier(.2,.8,.2,1)"><div class="lid"><div class="scr">
+      <img src="assets/s/web-add-patient.png">
+      <img src="assets/s/web-patient-created.png" data-a="fadeIn .5 3.0">
+    </div></div><div class="base"></div></div>
+    <div class="toast" style="left:1380px;top:250px" data-a="slideR .7 3.4">
+      <div class="ic" style="background:#0284c7">✉</div>
+      <div><b>Temporary password emailed</b><span>The patient must set their own password at first sign-in.</span></div>
+    </div>
+  </section>
+
+  <!-- S08: patient sign-in -->
+  <section class="scene" data-id="s08">
+    <div class="abs" style="left:980px;top:330px">
+      <div class="kicker" data-a="fadeUp .6 0.3">For patients</div>
+      <div class="title" style="margin-top:12px;font-size:68px" data-a="fadeUp .7 0.45">Sign in &amp; set<br><span class="hl">your own password</span></div>
+      <div class="sub" style="margin-top:22px" data-a="fadeUp .7 0.7">BreathDx app for Android, or in any browser</div>
+    </div>
+    <div class="abs" style="left:420px;top:150px" data-a="rise .9 0.2 cubic-bezier(.2,.8,.2,1)">
+      <div class="phone" style="position:relative"><div class="notch"></div><div class="scr">
+        <img src="assets/s/mobile-login.png">
+        <img src="assets/s/mobile-change-password.png" data-a="fadeIn .5 3.0">
+      </div></div>
+    </div>
+    <div class="tap" style="left:600px;top:842px" data-a="tapIn .8 2.3"></div>
+  </section>
+
+  <!-- S09a: tap scan -->
+  <section class="scene" data-id="s09a">
+    <div class="abs" style="left:150px;top:360px">
+      <div class="kicker" data-a="fadeUp .6 0.2">Take a breath scan</div>
+      <div class="title" style="margin-top:12px;font-size:68px" data-a="fadeUp .7 0.35">Tap<br><span class="hl">Start my scan</span></div>
+    </div>
+    <div class="abs" style="left:1050px;top:150px" data-a="fadeIn .5 0">
+      <div class="phone" style="position:relative" id="scanPhone"><div class="notch"></div><div class="scr">
+        <img src="assets/s/mobile-dashboard.png">
+        <img src="assets/s/mobile-scan-sheet.png" data-a="fadeUp .5 1.15">
+        <div class="abs" style="left:0;right:0;top:598px;height:130px;background:#fff;padding:0 18px" data-a="fadeIn .3 2.75">
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:700;color:#0369a1;height:34px">
+            <span style="width:18px;height:18px;border-radius:50%;border:3px solid #bae6fd;border-top-color:#0284c7;animation:spin .9s linear 0s infinite"></span>Waiting for your device…</div>
+          <div style="margin-top:4px;height:50px;border-radius:16px;background:#0284c7;color:#fff;font-size:17px;font-weight:700;display:grid;place-items:center">Cancel my scan</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="tap" style="left:1230px;top:880px" data-a="tapIn .8 0.6"></div>
+    <div class="tap" style="left:1230px;top:810px" data-a="tapIn .8 2.2"></div>
+  </section>
+
+  <!-- S09b: animated person breathing into the device -->
+  <section class="scene" data-id="s09b">
+    <div class="abs" style="left:0;right:0;top:70px;text-align:center">
+      <div class="title" style="font-size:60px" data-a="fadeDown .6 0.2">Breathe out steadily for <span class="hl">6 seconds</span></div>
+    </div>
+    <!-- table -->
+    <div class="abs" style="left:240px;top:830px;width:1440px;height:26px;border-radius:13px;background:#cbd5e1;box-shadow:0 18px 40px rgba(15,42,90,.18)"></div>
+    <!-- person (side profile, facing right) -->
+    <div class="abs" style="left:330px;top:250px;width:520px;height:600px;transform-origin:50% 100%" data-a="lean 1.0 0.3 ease-in-out">
+      <svg width="520" height="600" viewBox="0 0 520 600">
+        <!-- torso -->
+        <g style="transform-origin:260px 600px;animation:chest 3s ease-in-out 0s infinite">
+          <path d="M110 600 C 110 470, 170 400, 250 395 C 330 395, 380 450, 395 600 Z" fill="#0284c7"/>
+          <path d="M215 398 C 230 430, 280 430, 292 398" fill="none" stroke="#0369a1" stroke-width="10" stroke-linecap="round"/>
+        </g>
+        <!-- neck -->
+        <rect x="228" y="330" width="56" height="80" rx="24" fill="#e8b48f"/>
+        <!-- head -->
+        <ellipse cx="262" cy="250" rx="112" ry="122" fill="#f2c29e"/>
+        <!-- hair -->
+        <path d="M150 250 C 140 150, 210 110, 280 118 C 350 124, 385 170, 372 210 C 340 175, 290 168, 250 178 C 220 186, 200 215, 196 262 C 182 268, 165 266, 150 250 Z" fill="#1f2937"/>
+        <!-- ear -->
+        <ellipse cx="205" cy="262" rx="20" ry="28" fill="#e8b48f"/>
+        <!-- eye (closed, relaxed) -->
+        <path d="M318 232 q 16 10 30 0" stroke="#1f2937" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M312 206 q 20 -10 40 -2" stroke="#1f2937" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <!-- nose -->
+        <path d="M366 246 q 16 22 -2 30" stroke="#d99a74" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <!-- cheek -->
+        <circle cx="320" cy="290" r="18" fill="#f9a8a8" opacity=".55"/>
+        <!-- pursed lips (blowing) -->
+        <ellipse cx="368" cy="306" rx="12" ry="10" fill="#c2410c" opacity=".85"/>
+        <!-- arm holding the table -->
+        <path d="M300 470 C 360 520, 420 560, 470 590" stroke="#0369a1" stroke-width="44" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <!-- breath puffs from mouth to device -->
+    <div class="abs" style="left:735px;top:540px;width:10px;height:10px">
+      <div class="abs" style="width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#bae6fd,rgba(186,230,253,0));" data-a="breathPuff 1.2 1.0 ease-out" data-repeat="5"></div>
+      <div class="abs" style="top:-20px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#7dd3fc,rgba(125,211,252,0));" data-a="breathPuff 1.2 1.4 ease-out" data-repeat="5"></div>
+      <div class="abs" style="top:18px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#e0f2fe,rgba(224,242,254,0));" data-a="breathPuff 1.2 1.8 ease-out" data-repeat="5"></div>
+      <svg class="abs" style="left:10px;top:-30px" width="320" height="120" viewBox="0 0 320 120" fill="none" data-a="fadeIn .5 1.0">
+        <path d="M0 60 C 60 30, 120 90, 180 60 S 280 40, 320 60" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="18 18" style="animation:flow .6s linear 0s infinite reverse" opacity=".7"/>
+        <path d="M0 80 C 70 55, 130 105, 190 80 S 280 62, 320 80" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 18" style="animation:flow .5s linear 0s infinite reverse" opacity=".6"/>
+      </svg>
+    </div>
+    <!-- device -->
+    <div class="abs" style="left:1070px;top:470px;width:260px;height:360px;border-radius:44px;background:linear-gradient(150deg,#1e293b,#0f172a);box-shadow:0 30px 60px rgba(15,42,90,.35)" id="dev">
+      <svg class="abs" style="left:40px;top:40px" width="180" height="180" viewBox="0 0 180 180">
+        <circle cx="90" cy="90" r="85" fill="none" stroke="#334155" stroke-width="10"/>
+        <circle cx="90" cy="90" r="85" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" stroke-dasharray="534" stroke-dashoffset="534" transform="rotate(-90 90 90)" data-a="ringFill 6.0 1.0 linear"/>
+        <circle cx="90" cy="90" r="52" fill="#475569"/>
+        <circle cx="90" cy="90" r="52" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="4 5"/>
+      </svg>
+      <div class="abs" style="left:0;right:0;top:250px;text-align:center;color:#e2e8f0;font-size:22px;font-weight:700"><span id="countdown">Ready</span></div>
+      <div class="abs" style="left:112px;top:300px;width:36px;height:12px;border-radius:6px;background:#38bdf8"></div>
+      <div class="abs" style="left:0;right:0;bottom:-58px;text-align:center;font-size:22px;font-weight:800;color:#0f172a;letter-spacing:2px">BREATHDX DEVICE</div>
+    </div>
+    <!-- phone on the table -->
+    <div class="abs" style="left:1460px;top:470px">
+      <div class="phone" style="position:relative;width:170px;height:368px;border-radius:30px;padding:7px"><div class="scr" style="border-radius:24px"><img src="assets/s/mobile-scan-sheet.png">
+        <div class="abs" style="left:10px;right:10px;top:270px;padding:8px;border-radius:10px;background:#f0f9ff;font-size:10px;font-weight:700;color:#0369a1;text-align:center">Waiting for your device…</div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- S09c: device sends reading -->
+  <section class="scene" data-id="s09c">
+    <div class="abs" style="left:0;right:0;top:80px;text-align:center">
+      <div class="title" style="font-size:60px" data-a="fadeDown .6 0.1">Reading sent <span class="hl">securely</span></div>
+    </div>
+    <div class="abs" style="left:470px;top:330px;width:300px;height:420px;border-radius:50px;background:linear-gradient(150deg,#1e293b,#0f172a)" data-a="glowG .6 0.2 ease-out">
+      <svg class="abs" style="left:50px;top:46px" width="200" height="200" viewBox="0 0 180 180"><circle cx="90" cy="90" r="85" fill="none" stroke="#10b981" stroke-width="10"/><circle cx="90" cy="90" r="52" fill="#10b981"/><path d="M66 92 l 16 16 l 34 -36" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="abs" style="left:0;right:0;top:290px;text-align:center;color:#a7f3d0;font-size:24px;font-weight:700">1.45 ppm captured</div>
+    </div>
+    <svg class="abs" style="left:0;top:0" width="1920" height="1080" fill="none">
+      <path id="arc" d="M790 520 C 1000 300, 1180 300, 1340 470" stroke="#0284c7" stroke-width="5" stroke-dasharray="12 14" opacity=".5" data-a="fadeIn .4 0.6"/>
+    </svg>
+    <div class="abs" style="left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#0284c7;box-shadow:0 0 30px #38bdf8;offset-path:path('M790 520 C 1000 300, 1180 300, 1340 470');offset-rotate:0deg;opacity:0" data-a="fly 1.1 0.8 ease-in-out"></div>
+    <div class="abs" style="left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#38bdf8;offset-path:path('M790 520 C 1000 300, 1180 300, 1340 470');offset-rotate:0deg;opacity:0" data-a="fly 1.1 1.2 ease-in-out"></div>
+    <div class="abs" style="left:1300px;top:250px" data-a="pulse .6 2.0">
+      <div class="phone" style="position:relative;width:300px;height:649px;border-radius:48px;padding:11px"><div class="scr" style="border-radius:38px"><img src="assets/s/mobile-scan-sheet.png"></div></div>
+    </div>
+  </section>
+
+  <!-- S10: result -->
+  <section class="scene" data-id="s10">
+    <div class="abs" style="left:780px;top:150px" data-a="fadeIn .4 0">
+      <div class="phone" style="position:relative"><div class="notch"></div><div class="scr"><img src="assets/s/mobile-dashboard.png">
+        <div class="abs" style="left:14px;right:14px;top:60px;padding:16px 16px;border-radius:20px;background:rgba(255,255,255,.97);box-shadow:0 14px 34px rgba(15,42,90,.28);display:flex;gap:12px" data-a="fadeDown .6 0.5 cubic-bezier(.2,.8,.2,1)">
+          <div style="flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:#10b981;color:#fff;display:grid;place-items:center;font-weight:800">✓</div>
+          <div><div style="font-size:16px;font-weight:800">Your breath scan is complete</div><div style="font-size:13px;color:#475569;line-height:1.35;margin-top:2px">Estimated glucose 104 mg/dL (Normal). Open My Results for details.</div></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="tag" style="left:1240px;top:330px" data-a="slideR .6 2.2"><small>Acetone level</small>1.45 ppm · Normal</div>
+    <div class="tag" style="left:1240px;top:470px" data-a="slideR .6 3.6"><small>Estimated glucose</small>104 mg/dL</div>
+    <div class="tag" style="left:1240px;top:610px;white-space:normal;width:440px" data-a="slideR .6 5.4"><small>Health suggestion</small>Keep a healthy lifestyle and continue monitoring.</div>
+    <div class="abs" style="left:140px;top:420px">
+      <div class="kicker" data-a="fadeUp .6 0.6">Real-time result</div>
+      <div class="title" style="margin-top:12px;font-size:66px" data-a="fadeUp .7 0.8">Results<br><span class="hl">in seconds</span></div>
+    </div>
+  </section>
+
+  <!-- S11: results / trend / tips -->
+  <section class="scene" data-id="s11">
+    <div class="abs" style="left:0;right:0;top:56px;text-align:center">
+      <div class="title" style="font-size:60px" data-a="fadeDown .6 0.2">Follow your progress</div>
+    </div>
+    <div class="abs" style="left:300px;top:190px;text-align:center" data-a="rise .8 0.6 cubic-bezier(.2,.8,.2,1)"><div class="phone" style="position:relative;width:320px;height:692px;border-radius:50px;padding:12px"><div class="scr" style="border-radius:40px"><img src="assets/s/mobile-results.png"></div></div><div class="pill" style="margin-top:24px">My Results</div></div>
+    <div class="abs" style="left:800px;top:190px;text-align:center" data-a="rise .8 2.4 cubic-bezier(.2,.8,.2,1)"><div class="phone" style="position:relative;width:320px;height:692px;border-radius:50px;padding:12px"><div class="scr" style="border-radius:40px"><img src="assets/s/mobile-trend.png"></div></div><div class="pill" style="margin-top:24px">30-day trend</div></div>
+    <div class="abs" style="left:1300px;top:190px;text-align:center" data-a="rise .8 4.3 cubic-bezier(.2,.8,.2,1)"><div class="phone" style="position:relative;width:320px;height:692px;border-radius:50px;padding:12px"><div class="scr" style="border-radius:40px"><img src="assets/s/mobile-tips.png"></div></div><div class="pill" style="margin-top:24px">Health tips</div></div>
+  </section>
+
+  <!-- S12: readings + trends -->
+  <section class="scene" data-id="s12">
+    <div class="abs" style="left:0;right:0;top:60px;text-align:center">
+      <div class="kicker" data-a="fadeDown .6 0.2">For medical staff</div>
+      <div class="title" style="margin-top:10px;font-size:64px" data-a="fadeDown .7 0.35">Spot changes <span class="hl">early</span></div>
+    </div>
+    <div class="laptop" style="left:340px;top:215px;transform:scale(.93);transform-origin:top center" data-a="fadeUp .9 0.3 cubic-bezier(.2,.8,.2,1)"><div class="lid"><div class="scr">
+      <img src="assets/s/web-readings.png">
+      <img src="assets/s/web-trends.png" data-a="fadeIn .6 2.8">
+    </div></div><div class="base"></div></div>
+  </section>
+
+  <!-- S13: notifications -->
+  <section class="scene" data-id="s13">
+    <div class="abs" style="left:110px;top:70px">
+      <div class="kicker" data-a="fadeDown .6 0.2">Real-time</div>
+      <div class="title" style="margin-top:10px;font-size:64px" data-a="fadeDown .7 0.35">Instant <span class="hl">notifications</span></div>
+    </div>
+    <div class="laptop" style="left:110px;top:230px;transform:scale(.82);transform-origin:top left" data-a="slideL .9 0.3 cubic-bezier(.2,.8,.2,1)"><div class="lid"><div class="scr"><img src="assets/s/web-notifications.png"></div></div><div class="base"></div></div>
+    <div class="toast" style="left:1300px;top:260px" data-a="slideR .6 1.4"><div class="ic" style="background:#0284c7">↗</div><div><b>New reading</b><span>Maria Santos · estimated glucose 174 mg/dL (Borderline)</span></div></div>
+    <div class="toast" style="left:1300px;top:430px" data-a="slideR .6 2.6"><div class="ic" style="background:#f59e0b">!</div><div><b>Missed scans</b><span>Pedro Garcia has not scanned in 7 days</span></div></div>
+    <div class="toast" style="left:1300px;top:600px" data-a="slideR .6 3.9"><div class="ic" style="background:#ef4444">⚠</div><div><b>Security alert</b><span>Failed sign-in attempt on a patient account</span></div></div>
+  </section>
+
+  <!-- S14: activity logs -->
+  <section class="scene" data-id="s14">
+    <div class="abs" style="left:0;right:0;top:60px;text-align:center">
+      <div class="kicker" data-a="fadeDown .6 0.2">Audit trail</div>
+      <div class="title" style="margin-top:10px;font-size:64px" data-a="fadeDown .7 0.35">Every action, <span class="hl">recorded</span></div>
+    </div>
+    <div class="laptop" style="left:340px;top:215px;transform:scale(.93);transform-origin:top center" data-a="fadeUp .9 0.3 cubic-bezier(.2,.8,.2,1)"><div class="lid"><div class="scr"><img src="assets/s/web-activity-logs.png"></div></div><div class="base"></div></div>
+    <div class="pill abs" style="left:1450px;top:860px" data-a="pop .6 2.2"><span style="font-size:26px">🔒</span>Append-only · tamper-proof</div>
+  </section>
+
+  <!-- S15: security -->
+  <section class="scene" data-id="s15">
+    <div class="abs" style="left:0;right:0;top:150px;text-align:center">
+      <div class="kicker" data-a="fadeDown .6 0.2">Security</div>
+      <div class="title" style="margin-top:14px" data-a="fadeDown .7 0.35">Accounts <span class="hl">stay protected</span></div>
+    </div>
+    <div class="card abs" style="left:260px;top:430px;width:420px;height:380px;text-align:center;padding-top:60px" data-a="pop .7 1.0">
+      <div style="width:130px;height:130px;margin:0 auto;border-radius:36px;background:#e0f2fe;display:grid;place-items:center;font-size:70px">✉️</div>
+      <div style="font-size:32px;font-weight:800;margin-top:30px">Email verification</div>
+    </div>
+    <div class="card abs" style="left:750px;top:430px;width:420px;height:380px;text-align:center;padding-top:60px" data-a="pop .7 2.6">
+      <div style="width:130px;height:130px;margin:0 auto;border-radius:36px;background:#fef3c7;display:grid;place-items:center;font-size:70px">🔑</div>
+      <div style="font-size:32px;font-weight:800;margin-top:30px">Temporary passwords</div>
+    </div>
+    <div class="card abs" style="left:1240px;top:430px;width:420px;height:380px;text-align:center;padding-top:60px" data-a="pop .7 4.2">
+      <div style="width:130px;height:130px;margin:0 auto;border-radius:36px;background:#dcfce7;display:grid;place-items:center;font-size:70px">🔒</div>
+      <div style="font-size:32px;font-weight:800;margin-top:30px">Secure reset links</div>
+    </div>
+  </section>
+
+  <!-- S16: tagline -->
+  <section class="scene" data-id="s16">
+    <div class="laptop" style="left:520px;top:300px;transform:scale(.72);transform-origin:top left" data-a="fadeUp .9 0.2 cubic-bezier(.2,.8,.2,1)"><div class="lid"><div class="scr"><img src="assets/s/web-dashboard.png"></div></div><div class="base"></div></div>
+    <div class="abs" style="left:250px;top:330px;transform:rotate(-6deg)" data-a="rise .9 0.5 cubic-bezier(.2,.8,.2,1)"><div class="phone" style="position:relative;width:280px;height:606px;border-radius:44px;padding:10px"><div class="scr" style="border-radius:35px"><img src="assets/s/mobile-dashboard.png"></div></div></div>
+    <div class="abs" style="left:1400px;top:330px;transform:rotate(6deg)" data-a="rise .9 0.7 cubic-bezier(.2,.8,.2,1)"><div class="phone" style="position:relative;width:280px;height:606px;border-radius:44px;padding:10px"><div class="scr" style="border-radius:35px"><img src="assets/s/mobile-trend.png"></div></div></div>
+    <div class="abs" style="left:0;right:0;top:80px;text-align:center">
+      <div class="title" style="font-size:84px" data-a="fadeDown .8 0.7">Breathe today,</div>
+      <div class="title" style="font-size:84px" data-a="fadeDown .8 1.6"><span class="hl">a healthier tomorrow.</span></div>
+    </div>
+  </section>
+
+  <!-- S17: download -->
+  <section class="scene" data-id="s17">
+    <div class="abs" style="left:250px;top:300px">
+      <div style="display:flex;align-items:center;gap:26px" data-a="fadeUp .7 0.2"><img src="assets/breathdx-logo.png" style="width:120px;height:120px;border-radius:34px"><span style="font-size:96px;font-weight:800;letter-spacing:-3px">BreathDx</span></div>
+      <div class="sub" style="margin-top:30px;font-size:36px" data-a="fadeUp .7 0.6">Download the Android app</div>
+      <div style="margin-top:34px;display:inline-flex;align-items:center;gap:20px;padding:24px 38px;border-radius:24px;background:#0f172a;color:#fff" data-a="pop .7 1.2">
+        <svg viewBox="0 0 24 24" width="54" height="54"><path fill="#3ddc84" d="M17.6 9.48l1.84-3.18a.37.37 0 10-.64-.37l-1.87 3.23a11.4 11.4 0 00-9.86 0L5.2 5.93a.37.37 0 10-.64.37L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
+        <span style="font-size:22px;line-height:1.2">Download the APK for<br><b style="font-size:36px">Android</b></span>
+      </div>
+      <div style="margin-top:36px;font-size:46px;font-weight:800;color:#0284c7" data-a="fadeUp .7 1.8">breathdx.netlify.app</div>
+    </div>
+    <div class="card abs" style="left:1240px;top:270px;width:440px;height:520px;padding:50px;text-align:center" data-a="pop .8 1.0">
+      <img src="assets/qr.svg" style="width:340px;height:340px">
+      <div style="font-size:24px;font-weight:700;margin-top:28px;color:#475569">Scan to download</div>
+    </div>
+  </section>
+
+  <!-- S18: credits -->
+  <section class="scene" data-id="s18">
+    <div class="abs" style="left:0;right:0;top:220px;text-align:center">
+      <img src="assets/breathdx-logo.png" style="width:110px;height:110px;border-radius:32px" data-a="pop .7 0.2">
+      <div style="font-size:40px;font-weight:800;margin-top:26px" data-a="fadeUp .7 0.5">BreathDx – Non-Invasive Diabetes Monitoring System Using Breath Analysis</div>
+      <div class="sub" style="margin-top:14px" data-a="fadeUp .7 0.8">Capstone Project · Davao del Norte State College</div>
+      <div style="display:flex;justify-content:center;gap:70px;margin-top:56px" data-a="fadeUp .7 1.2">
+        <div><div style="font-size:30px;font-weight:800">Ed Anthony Medina</div><div style="font-size:22px;color:#0369a1;margin-top:6px">Developer</div></div>
+        <div><div style="font-size:30px;font-weight:800">Welson Jic Pakiding</div><div style="font-size:22px;color:#0369a1;margin-top:6px">System Analyst</div></div>
+        <div><div style="font-size:30px;font-weight:800">Kian Balani</div><div style="font-size:22px;color:#0369a1;margin-top:6px">Documentation Team</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Scene timeline (seconds). Voice offsets are used by the audio mixer, not here.
+  window.SCENES = [
+    ['s01',0,5.5],['s02',5.5,4.5],['s03',10.0,7.2],['s04',17.2,9.8],['s05',27.0,6.0],['s06',33.0,7.0],['s07',40.0,7.4],
+    ['s08',47.4,6.6],['s09a',54.0,4.4],['s09b',58.4,7.2],['s09c',65.6,3.6],['s10',69.2,8.8],['s11',78.0,8.5],['s12',86.5,6.0],
+    ['s13',92.5,6.8],['s14',99.3,5.0],['s15',104.3,8.0],['s16',112.3,5.5],['s17',117.8,6.0],['s18',123.8,6.2]];
+  window.TOTAL = 130.0;
+  const byId = {}; SCENES.forEach(([id, s, d]) => byId[id] = { s, d });
+  // Turn data-a="name dur offset [easing]" into a real CSS animation with an absolute delay.
+  document.querySelectorAll('.scene').forEach((sc) => {
+    const start = byId[sc.dataset.id].s;
+    sc.querySelectorAll('[data-a]').forEach((el) => {
+      const [name, dur, off, ...ease] = el.dataset.a.split(/\s+/);
+      const rep = el.dataset.repeat ? Number(el.dataset.repeat) : 1;
+      el.style.animation = `${name} ${dur}s ${ease.join(' ') || 'cubic-bezier(.2,.7,.2,1)'} ${start + Number(off)}s ${rep} both`;
+    });
+  });
+  // Pause everything; the renderer drives time with seek(t).
+  window.seek = (t) => {
+    for (const a of document.getAnimations()) { a.pause(); a.currentTime = t * 1000; }
+    for (const [id, s, d] of SCENES) {
+      const el = document.querySelector(`.scene[data-id="${id}"]`);
+      const fi = 0.35, fo = 0.35;
+      let o = 0;
+      if (t >= s && t < s + d) o = Math.min(1, (t - s) / fi, (s + d - t) / fo);
+      if (id === 's01' && t < 0.5) o = 1;
+      if (id === 's18' && t >= s + d - 1.2) o = Math.max(0, (s + d - t) / 1.2);
+      el.style.opacity = o; el.style.visibility = o > 0 ? 'visible' : 'hidden';
+    }
+    // Device countdown during the 6-second breath (S09b offset 1.0 → 7.0).
+    const b = t - byId.s09b.s - 1.0;
+    const cd = document.getElementById('countdown');
+    cd.textContent = b < 0 ? 'Ready' : b < 6 ? `Sampling… ${Math.ceil(6 - b)}s` : 'Done';
+  };
+  window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }))]);
+</script>
+</body>
+</html>

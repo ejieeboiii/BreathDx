@@ -152,6 +152,7 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.15; margin: 0; }
 .demo-card iframe, .demo-card video { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; display: block; background: #0f1724; }
 .pending { margin: 0; padding: 28px 16px; color: var(--muted); font-weight: 600; }
 .demo-card .btn { margin: 10px auto; }
+.demo-card .video-credit { margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
 
 /* Download */
 .download-grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
