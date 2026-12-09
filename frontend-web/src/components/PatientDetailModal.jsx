@@ -64,7 +64,7 @@ export default function PatientDetailModal({ patient, onClose, onPasswordReset }
             </div>
             <div>
               <h2 id="patient-profile-title" className="text-lg font-semibold tracking-tight text-white break-words">{patient.full_name}</h2>
-              <p className="mt-1 text-xs text-sky-200">Patient profile · ID {patient.id}</p>
+              <p className="mt-1 text-xs text-sky-200">Patient profile</p>
             </div>
           </div>
           <button type="button" onClick={onClose} aria-label="Close patient details" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-500 bg-slate-700 text-xl text-sky-100 transition-colors hover:bg-slate-600 hover:text-white">×</button>

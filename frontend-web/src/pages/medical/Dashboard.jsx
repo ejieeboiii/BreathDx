@@ -44,7 +44,7 @@ export default function Dashboard() {
   const alertPagination = paginationState(alerts.length, alertPage, alertPageSize);
   const recentPagination = paginationState(readings.length, recentPage, recentPageSize);
   const displayedRecent = readings.slice(recentPagination.offset, recentPagination.end);
-  const patientName = (id) => patients.find((p) => p.id === id)?.full_name || `Patient #${id}`;
+  const patientName = (id) => patients.find((p) => p.id === id)?.full_name || 'Unknown patient';
   const latestByPatient = latestPatientReadings(readings);
   const patientPages = Math.max(1, Math.ceil(patients.length / RECENT_PREVIEW));
   const currentPatientPage = Math.min(patientPage, patientPages);
@@ -108,11 +108,10 @@ export default function Dashboard() {
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Patient status table">
             <table className="w-full min-w-[950px] text-left text-[13px]">
               <thead className="bg-[#f5f7fa] text-xs text-slate-500">
-                <tr>{['Patient ID', 'Patient Name', 'Estimated Glucose (mg/dL)', 'Reading Status', 'Test Date & Time', 'Actions'].map(label => <th key={label} scope="col" className="px-4 py-3 font-semibold">{label}</th>)}</tr>
+                <tr>{['Patient Name', 'Estimated Glucose (mg/dL)', 'Reading Status', 'Test Date & Time', 'Actions'].map(label => <th key={label} scope="col" className="px-4 py-3 font-semibold">{label}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {displayedPatients.map(patient => <tr key={patient.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 text-slate-500">{patient.id}</td>
                   <td className="px-4 py-3 font-semibold">{patient.full_name}</td>
                   <PatientReadingCells reading={latestByPatient.get(String(patient.id))} />
                   <td className="px-4 py-3"><button type="button" onClick={() => setSelectedPatient(patient)} aria-label={`View details for ${patient.full_name}`} className="whitespace-nowrap rounded-lg border border-sky-200 px-3 py-2 text-xs font-medium text-sky-700 hover:bg-sky-50">View Details</button></td>

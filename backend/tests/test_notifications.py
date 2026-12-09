@@ -156,13 +156,15 @@ class NotificationTests(unittest.TestCase):
                     socket.receive_json()
 
     def test_scheduler_reminds_inactive_patients_once_per_period(self):
+        # Reminders are stamped with the real clock, so this test must use the current time, not NOW.
+        now = datetime.now(timezone.utc)
         with self.Session() as db:
             patient = db.get(models.Patient, self.patient_id)
-            patient.created_at = (NOW - timedelta(days=10)).replace(tzinfo=None)
+            patient.created_at = (now - timedelta(days=10)).replace(tzinfo=None)
             db.commit()
-            self.assertEqual(notifications.run_scan_reminders(db, NOW), 1)
-            self.assertEqual(notifications.run_scan_reminders(db, NOW + timedelta(days=1)), 0)
-            self.assertEqual(notifications.run_scan_reminders(db, NOW + timedelta(days=8)), 1)
+            self.assertEqual(notifications.run_scan_reminders(db, now), 1)
+            self.assertEqual(notifications.run_scan_reminders(db, now + timedelta(days=1)), 0)
+            self.assertEqual(notifications.run_scan_reminders(db, now + timedelta(days=8)), 1)
         self.assertIn('scan_reminder', [item['category'] for item in self.inbox(self.patient)['items']])
         self.assertIn('scan_overdue', [item['category'] for item in self.inbox(self.provider)['items']])
 

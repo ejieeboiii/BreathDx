@@ -172,7 +172,7 @@ export default function Patients() {
                 <div className="relative">
                   <input id="patient-search" type="search" value={search}
                     onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                    placeholder="Search by patient name or Patient ID..." className={`${inputClass} pr-14`} />
+                    placeholder="Search by patient name..." className={`${inputClass} pr-14`} />
                   {search && <button type="button" onClick={() => { setSearch(''); setPage(1); }}
                     aria-label="Clear patient search" className="absolute inset-y-0 right-1 rounded-lg px-2 text-xs font-medium text-sky-700 hover:bg-sky-50">Clear</button>}
                 </div>
@@ -211,13 +211,12 @@ export default function Patients() {
               <table className="w-full min-w-[850px] text-left text-[13px]">
                 <caption className="sr-only">Patient records with latest glucose results</caption>
                 <thead className="bg-slate-50 text-xs text-slate-600">
-                  <tr>{['Patient ID', 'Patient Name', 'Estimated Glucose (mg/dL)', 'Reading Status', 'Test Date & Time', 'Actions'].map((heading) => <th key={heading} scope="col" className="px-4 py-3 font-semibold">{heading}</th>)}</tr>
+                  <tr>{['Patient Name', 'Estimated Glucose (mg/dL)', 'Reading Status', 'Test Date & Time', 'Actions'].map((heading) => <th key={heading} scope="col" className="px-4 py-3 font-semibold">{heading}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {visiblePatients.map((patient) => {
                     const latest = latestByPatient.get(String(patient.id));
                     return <tr key={patient.id} className="hover:bg-sky-50/50">
-                      <td className="px-4 py-3 font-medium text-slate-500">{patient.id}</td>
                       <td className="px-4 py-3"><button type="button" onClick={() => setSelectedPatient(patient)} className="text-left font-semibold text-sky-700 hover:underline">{patient.full_name}</button></td>
                       <PatientReadingCells reading={latest} unavailable={readingsError} />
                       <td className="px-4 py-3"><div className="flex items-center gap-2">
@@ -228,7 +227,7 @@ export default function Patients() {
                   })}
                   {!visiblePatients.length && <tr><td colSpan={6} className="px-4 py-12 text-center">
                     <p className="font-medium text-slate-600">No patients found</p>
-                    <p className="mt-1 text-xs text-slate-500">{hasFilters ? 'Try another name, Patient ID, or filter.' : 'Add your first patient to get started.'}</p>
+                    <p className="mt-1 text-xs text-slate-500">{hasFilters ? 'Try another name or filter.' : 'Add your first patient to get started.'}</p>
                   </td></tr>}
                 </tbody>
               </table>

@@ -44,6 +44,9 @@ async def protect_device_endpoints(request, call_next):
         if landing_index.is_file():
             return FileResponse(landing_index, media_type="text/html")
         return RedirectResponse("/admin/", status_code=302)
+    if LANDING_URL and request.url.path.startswith("/downloads/") and request.method in {"GET", "HEAD"}:
+        # The APK, manual and video are hosted with the landing page; keep old Railway links working.
+        return RedirectResponse(LANDING_URL.rstrip("/") + request.url.path, status_code=302)
     if request.url.path.rstrip("/") in {
         "/readings/sensor", "/readings/listener/armed-patient", "/readings/listener/ping"
     }:
