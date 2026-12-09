@@ -25,7 +25,8 @@ export function localDateKey(value) {
 }
 
 export function filterReports(readings, patients, { patient = 'all', search = '', status = '', from = '', to = '', reviewOnly = false }) {
-  const names = new Map(patients.map((person) => [String(person.id), person.full_name || '']));
+  // Search matches the patient's name or email.
+  const names = new Map(patients.map((person) => [String(person.id), `${person.full_name || ''} ${person.email || ''}`]));
   const query = search.trim().toLowerCase();
   return readings.filter((reading) => {
     const id = String(reading.patient_id);

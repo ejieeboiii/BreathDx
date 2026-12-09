@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estimatedGlucose, latestPatientReadings, readingDate, filterPatients, patientReadingStatus } from './patientReadings.js';
+import { estimatedGlucose, latestPatientReadings, readingDate, filterPatients, patientReadingStatus, sortPatients, statusCounts, ATTENTION } from './patientReadings.js';
 
 test('patient search supports reordered names, extra whitespace and prefixed IDs', () => {
   const patients = [{ id: 12, full_name: 'Juan Dela Cruz' }, { id: 23, full_name: 'Ana Santos' }];
@@ -57,4 +57,25 @@ test('date ties use the newer record ID and invalid dates do not replace valid l
   assert.equal(readingDate({ taken_at: 'invalid' }), '—');
   assert.equal(readingDate(null), '—');
   assert.equal(readingDate(valid), new Date(valid.taken_at).toLocaleString());
+});
+
+test('search matches email, and the needs-attention filter, counts and sort agree', () => {
+  const patients = [
+    { id: 1, full_name: 'Ana Santos', email: 'ana@example.com' },
+    { id: 2, full_name: 'Ben Cruz', email: 'ben@example.com' },
+    { id: 3, full_name: 'Carla Reyes', email: 'carla@example.com' },
+    { id: 4, full_name: 'Dino Lim', email: 'dino@example.com' },
+  ];
+  const readings = [
+    { id: 1, patient_id: 1, taken_at: '2026-11-03', predicted_bgl: 100, glucose_level: 'Normal' },
+    { id: 2, patient_id: 2, taken_at: '2026-11-02', predicted_bgl: 320, glucose_level: 'Danger - High' },
+    { id: 3, patient_id: 3, taken_at: '2026-11-04', predicted_bgl: 190, glucose_level: 'High' },
+  ];
+  assert.deepEqual(filterPatients(patients, readings, { search: 'BEN@EXAMPLE' }).map(p => p.id), [2]);
+  assert.deepEqual(filterPatients(patients, readings, { status: ATTENTION }).map(p => p.id), [2, 3]);
+  const counts = statusCounts(patients, readings);
+  assert.equal(counts.all, 4); assert.equal(counts[ATTENTION], 2); assert.equal(counts['No readings yet'], 1);
+  assert.deepEqual(sortPatients(patients, readings, 'attention').map(p => p.id), [2, 3, 1, 4]);
+  assert.deepEqual(sortPatients(patients, readings, 'name').map(p => p.id), [1, 2, 3, 4]);
+  assert.deepEqual(sortPatients(patients, readings, 'recent').map(p => p.id), [3, 1, 2, 4]);
 });

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getAllReadings, getPatients, addPatient, deletePatient } from '../../utils/api';
 import PatientReadingCells from '../../components/PatientReadingCells';
-import { filterPatients, latestPatientReadings } from '../../utils/patientReadings';
-import { GLUCOSE_STATUSES } from '../../utils/reportFilters';
+import { ATTENTION, filterPatients, latestPatientReadings, sortPatients, statusCounts } from '../../utils/patientReadings';
 import PatientDetailModal from '../../components/PatientDetailModal';
 import PatientCredentialsBanner from '../../components/PatientCredentialsBanner';
 import TablePagination from '../../components/TablePagination';
@@ -16,6 +15,7 @@ export default function Patients() {
   const [readingsError, setReadingsError] = useState(false);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [sortBy, setSortBy] = useState('attention');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [page, setPage] = useState(1);
@@ -75,14 +75,23 @@ export default function Patients() {
 
   const latestByPatient = latestPatientReadings(readings);
   const invalidDates = fromDate && toDate && fromDate > toDate;
-  const filteredPatients = filterPatients(patients, readings, {
+  const filteredPatients = sortPatients(filterPatients(patients, readings, {
     search, status: readingsError ? '' : status,
     from: readingsError ? '' : fromDate, to: readingsError ? '' : toDate,
-  });
+  }), readings, sortBy);
+  const counts = statusCounts(patients, readings);
+  const chips = [
+    { key: '', label: 'All' }, { key: ATTENTION, label: 'Needs attention', alert: true },
+    { key: 'Normal', label: 'Normal' }, { key: 'Borderline', label: 'Borderline' }, { key: 'High', label: 'High' },
+    { key: 'Danger - High', label: 'Very high' }, { key: 'Low', label: 'Low' }, { key: 'Review required', label: 'Needs review' },
+    { key: 'No readings yet', label: 'No readings yet' }, { key: 'Unavailable', label: 'Unavailable' },
+  ].map(chip => ({ ...chip, count: chip.key === '' ? counts.all : counts[chip.key] || 0 }))
+    .filter(chip => chip.key === '' || chip.key === ATTENTION || chip.count > 0);
+  const chooseStatus = (key) => { setStatus(key); setPage(1); };
   const pagination = paginationState(filteredPatients.length, page, pageSize);
   const visiblePatients = filteredPatients.slice(pagination.offset, pagination.end);
   const hasFilters = Boolean(search || status || fromDate || toDate);
-  const resetFilters = () => { setSearch(''); setStatus(''); setFromDate(''); setToDate(''); setPage(1); };
+  const resetFilters = () => { setSearch(''); setStatus(''); setFromDate(''); setToDate(''); setSortBy('attention'); setPage(1); };
   const inputClass = 'min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-[13px] focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100';
 
   if (loading) return <div className="grid min-h-full place-items-center bg-[#eef3f8]"><div className="text-sm text-slate-600">Loading...</div></div>;
@@ -173,20 +182,17 @@ export default function Patients() {
                 <div className="relative">
                   <input id="patient-search" type="search" value={search}
                     onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                    placeholder="Search by patient name..." className={`${inputClass} pr-14`} />
+                    placeholder="Search by name or email..." className={`${inputClass} pr-14`} />
                   {search && <button type="button" onClick={() => { setSearch(''); setPage(1); }}
                     aria-label="Clear patient search" className="absolute inset-y-0 right-1 rounded-lg px-2 text-xs font-medium text-sky-700 hover:bg-sky-50">Clear</button>}
                 </div>
               </div>
               <div>
-                <label htmlFor="glucose-status" className="mb-1 block text-xs font-medium text-slate-600">Glucose status</label>
-                <select id="glucose-status" value={status} disabled={readingsError}
-                  onChange={(e) => { setStatus(e.target.value); setPage(1); }} className={inputClass}>
-                  <option value="">All statuses</option>
-                  {GLUCOSE_STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-                  <option value="Review required">Needs review</option>
-                  <option value="No readings yet">No readings yet</option>
-                  <option value="Unavailable">Unavailable</option>
+                <label htmlFor="patient-sort" className="mb-1 block text-xs font-medium text-slate-600">Sort by</label>
+                <select id="patient-sort" value={sortBy} onChange={(e) => { setSortBy(e.target.value); setPage(1); }} className={inputClass}>
+                  <option value="attention">Needs attention first</option>
+                  <option value="recent">Most recently tested</option>
+                  <option value="name">Name (A–Z)</option>
                 </select>
               </div>
               <div>
@@ -200,6 +206,22 @@ export default function Patients() {
                   onChange={(e) => { setToDate(e.target.value); setPage(1); }} className={inputClass} />
               </div>
             </div>
+            <div role="group" aria-label="Filter by glucose status" className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs font-medium text-slate-600">Glucose status:</span>
+              {chips.map(chip => {
+                const active = status === chip.key;
+                return <button key={chip.key || 'all'} type="button" aria-pressed={active} disabled={readingsError && chip.key !== ''}
+                  onClick={() => chooseStatus(chip.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40 ${active
+                    ? 'border-sky-600 bg-sky-600 text-white'
+                    : chip.alert && chip.count > 0 ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                  {chip.alert && chip.count > 0 && !active && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-red-500" />}
+                  {chip.label}
+                  <span className={`rounded-full px-1.5 text-[11px] ${active ? 'bg-white/20' : 'bg-slate-100 text-slate-600'}`}>{chip.count}</span>
+                </button>;
+              })}
+            </div>
+            {status === ATTENTION && <p className="text-xs text-slate-500">Patients whose latest reading is low, very low, high, very high or needs review.</p>}
             {invalidDates && <p role="alert" className="text-xs text-red-700">Choose an end date on or after the start date.</p>}
             <div className="flex items-center justify-between gap-3 text-xs">
               <p role="status" className="text-slate-500">{filteredPatients.length} of {patients.length} patients</p>
@@ -227,8 +249,8 @@ export default function Patients() {
                     </tr>;
                   })}
                   {!visiblePatients.length && <tr><td colSpan={6} className="px-4 py-12 text-center">
-                    <p className="font-medium text-slate-600">No patients found</p>
-                    <p className="mt-1 text-xs text-slate-500">{hasFilters ? 'Try another name or filter.' : 'Add your first patient to get started.'}</p>
+                    <p className="font-medium text-slate-600">{status === ATTENTION && !search && !fromDate && !toDate ? 'No patients need attention right now' : 'No patients found'}</p>
+                    <p className="mt-1 text-xs text-slate-500">{status === ATTENTION && !search && !fromDate && !toDate ? 'Every patient’s latest result is within the normal or borderline range.' : hasFilters ? 'Try another name or filter.' : 'Add your first patient to get started.'}</p>
                   </td></tr>}
                 </tbody>
               </table>

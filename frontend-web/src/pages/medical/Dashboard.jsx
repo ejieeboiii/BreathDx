@@ -9,7 +9,7 @@ import PatientReadingCells from '../../components/PatientReadingCells';
 import PatientDetailModal from '../../components/PatientDetailModal';
 import TablePagination from '../../components/TablePagination';
 import { paginationState } from '../../utils/pagination';
-import { latestPatientReadings, readingDate } from '../../utils/patientReadings';
+import { latestPatientReadings, readingDate, sortPatients } from '../../utils/patientReadings';
 import { getProviderAlerts } from '../../utils/monitoring';
 
 export default function Dashboard() {
@@ -48,7 +48,8 @@ export default function Dashboard() {
   const patientName = (id) => patients.find((p) => p.id === id)?.full_name || 'Unknown patient';
   const latestByPatient = latestPatientReadings(readings);
   const patientPagination = paginationState(patients.length, patientPage, patientPageSize);
-  const displayedPatients = patients.slice(patientPagination.offset, patientPagination.end);
+  // Patients whose latest result needs attention are listed first.
+  const displayedPatients = sortPatients(patients, readings, 'attention').slice(patientPagination.offset, patientPagination.end);
 
   if (loading) {
     return <div className="grid min-h-full place-items-center bg-[#eef3f8] text-sm text-slate-600">Loading...</div>;

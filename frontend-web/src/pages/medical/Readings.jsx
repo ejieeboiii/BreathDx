@@ -71,7 +71,7 @@ export default function Readings() {
         <section aria-label="Report filters" className="mb-6 rounded-[20px] border border-[#dbe4ef] bg-white p-4 shadow-sm">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <label className="text-xs font-medium text-slate-600">Search patients
-              <input type="search" value={search} onChange={updateFilter(setSearch)} placeholder="Search by patient name..." className={inputClass} />
+              <input type="search" value={search} onChange={updateFilter(setSearch)} placeholder="Search by name or email..." className={inputClass} />
             </label>
             <label className="text-xs font-medium text-slate-600">Patient
               <select value={selected} onChange={updateFilter(setSelected)} className={inputClass}>
