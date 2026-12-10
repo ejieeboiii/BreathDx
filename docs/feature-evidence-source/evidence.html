@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BreathDx – Feature Implementation Evidence</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --ink:#0f172a; --text:#334155; --muted:#64748b; --line:#e2e8f0; --brand:#0284c7; --brand-dark:#075985; --soft:#f0f9ff; --ok:#047857; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.5; color: var(--text); }
+  h1, h2, h3 { color: var(--ink); line-height: 1.25; }
+  h1 { font-size: 19pt; margin: 0 0 3mm; padding-bottom: 2.5mm; border-bottom: 2px solid var(--brand); break-after: avoid; }
+  h1 .num { color: var(--brand); margin-right: 3mm; }
+  h2 { font-size: 12pt; margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 2.4mm; }
+  ul { margin: 0 0 3mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1mm; }
+  a { color: var(--brand-dark); text-decoration: none; }
+  b, strong { color: var(--ink); }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f5f9; padding: 0 1mm; border-radius: 3px; }
+  .section { break-before: page; }
+  .avoid { break-inside: avoid; }
+
+  .cover { height: 248mm; position: relative; }
+  .cover .brand { display: flex; align-items: center; gap: 4mm; margin-top: 8mm; }
+  .cover .brand img { width: 18mm; height: 18mm; border-radius: 5mm; }
+  .cover .brand span { font-size: 22pt; font-weight: 800; color: var(--ink); }
+  .cover .kicker { margin-top: 40mm; padding-top: 6mm; border-top: 4px solid var(--brand); display: inline-block; font-size: 10pt; letter-spacing: 3px; font-weight: 700; color: var(--brand-dark); text-transform: uppercase; }
+  .cover h1.title { font-size: 30pt; border: 0; margin: 3mm 0 4mm; padding: 0; color: #123a7a; line-height: 1.12; }
+  .cover .subtitle { font-size: 12pt; color: var(--text); max-width: 160mm; }
+  .cover .band { position: absolute; left: -16mm; right: -16mm; top: 70mm; height: 70mm; z-index: -1; background: linear-gradient(160deg, #eaf4fd 0%, #d3eafb 60%, #bfe0f7 100%); }
+  .cover .meta { position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--line); padding-top: 6mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 8mm; font-size: 9.5pt; }
+  .cover .meta b { display: block; font-size: 8pt; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
+  .cover .meta div div { color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9pt; }
+  th { background: #0f2f57; color: #fff; text-align: left; font-weight: 600; padding: 2mm 2.5mm; }
+  td { border-bottom: 1px solid var(--line); padding: 1.8mm 2.5mm; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .ok { color: var(--ok); font-weight: 700; white-space: nowrap; }
+  .links td:first-child { width: 47%; }
+  .links td { font-size: 8.6pt; }
+  .links a { word-break: break-all; }
+
+  .box { background: var(--soft); border-left: 4px solid var(--brand); border-radius: 2mm; padding: 2.5mm 4mm; margin: 2mm 0 4mm; break-inside: avoid; }
+  .box p:last-child { margin: 0; }
+  .crit { background: #ecfdf5; border-left-color: #059669; }
+
+  .figs { display: grid; gap: 4mm; margin: 2mm 0 4mm; break-inside: avoid; }
+  .figs.w2 { grid-template-columns: 1fr 1fr; }
+  .figs.w1 { grid-template-columns: 1fr; }
+  .figs.p4 { grid-template-columns: repeat(4, 1fr); }
+  .figs.p3 { grid-template-columns: repeat(3, 1fr); }
+  .figs.mix { grid-template-columns: 2fr 1fr 1fr; }
+  figure { margin: 0; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 2mm; display: block; }
+  figure.ph img { border-radius: 3mm; max-height: 84mm; object-fit: cover; object-position: top; }
+  tr { break-inside: avoid; }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 1.2mm; line-height: 1.35; }
+  figcaption b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ───────────── Cover ───────────── -->
+<section class="cover">
+  <div class="brand"><img src="img/breathdx-logo.png" alt=""><span>BreathDx</span></div>
+  <div class="kicker">Capstone project · Final submission</div>
+  <h1 class="title">Feature Implementation Evidence</h1>
+  <p class="subtitle">BreathDx – Non-Invasive Diabetes Monitoring System Using Breath Analysis. Proof that each required system feature is implemented and working: source code links, real screenshots from the hosted system, real emails, and the matching parts of the demo video.</p>
+  <div class="meta">
+    <div><b>Group</b><div>Group MPB</div></div>
+    <div><b>Institution</b><div>Davao del Norte State College</div></div>
+    <div><b>Team</b><div>Ed Anthony Medina – Developer<br>Welson Jic Pakiding – System Analyst<br>Kian Balani – Documentation Team</div></div>
+    <div><b>Project type</b><div>Hybrid: hosted web app (medical staff and patients) + Android app (patients) + breath device</div></div>
+    <div><b>Source code version</b><div>GitHub <code>main</code>, commit <code>b6aa1b0</code></div></div>
+    <div><b>Date</b><div>December 10, 2026</div></div>
+  </div>
+</section>
+
+<!-- ───────────── Summary ───────────── -->
+<section class="section">
+  <h1>Summary</h1>
+  <table>
+    <tr><th>Hosted resource</th><th>URL</th></tr>
+    <tr><td>Landing page (APK download, manual, demo video)</td><td><a href="https://breathdx.netlify.app">https://breathdx.netlify.app</a></td></tr>
+    <tr><td>Medical staff web dashboard</td><td><a href="https://breathdx.up.railway.app/admin/">https://breathdx.up.railway.app/admin/</a></td></tr>
+    <tr><td>Patient web app (same as the Android app)</td><td><a href="https://breathdx-mobile.up.railway.app">https://breathdx-mobile.up.railway.app</a></td></tr>
+    <tr><td>GitHub repository</td><td><a href="https://github.com/ejieeboiii/BreathDx">https://github.com/ejieeboiii/BreathDx</a></td></tr>
+  </table>
+
+  <p><b>User roles.</b> <b>Medical staff (healthcare provider)</b> is the administrator role. Staff register themselves, verify their email, create patient accounts and review results. <b>Patients</b> receive an account from their provider, take breath scans and follow their results.</p>
+
+  <table>
+    <tr><th>Required feature (Section I)</th><th>Status</th><th>Evidence in this document</th><th>Demo video</th></tr>
+    <tr><td>1. Real-time notifications (WebSocket), unread badge, read / unread, scheduled reminders, linked to activity logs</td><td class="ok">Implemented</td><td>Section 1</td><td>0:47, 1:09, 1:32</td></tr>
+    <tr><td>2a. Email verification for registration (expiring, single-use link)</td><td class="ok">Implemented</td><td>Section 2</td><td>0:27</td></tr>
+    <tr><td>2b. Administrator-created accounts: temporary password, emailed, forced change at first sign-in</td><td class="ok">Implemented</td><td>Section 3</td><td>0:40, 0:47</td></tr>
+    <tr><td>2c. Branded email templates</td><td class="ok">Implemented</td><td>Sections 2–4</td><td>1:44</td></tr>
+    <tr><td>3. Forgot / reset password (expiring, single-use link)</td><td class="ok">Implemented</td><td>Section 4</td><td>1:44</td></tr>
+    <tr><td>4. Activity logs and audit trail (append-only, search and filters)</td><td class="ok">Implemented</td><td>Section 5</td><td>1:39</td></tr>
+  </table>
+
+  <div class="box">
+    <p><b>How to read this document.</b> Every code link points to the exact lines on GitHub, pinned to commit <code>b6aa1b0</code> so the line numbers stay correct. All screenshots come from the hosted system, using the designated test accounts (staff <code>breathdx.staff.test@gmail.com</code>, patient <code>breathdx.patient.test@gmail.com</code>). Email screenshots are the real messages received in Gmail. The temporary password in one email screenshot is covered for security; it no longer works anyway.</p>
+  </div>
+  <div class="box crit">
+    <p><b>Automated tests.</b> The backend has 50 automated tests, including 10 for notifications, 14 for account emails (verification, temporary passwords, reset links) and 6 for activity logs. All 50 pass (<code>cd backend &amp;&amp; python -m unittest discover -s tests</code>).</p>
+  </div>
+</section>
+
+<!-- ───────────── 1. Notifications ───────────── -->
+<section class="section">
+  <h1><span class="num">1</span>Real-time application notifications</h1>
+  <h2>How it works</h2>
+  <ul>
+    <li>When a user signs in, the web dashboard and the patient app open a <b>WebSocket</b> connection (<code>/notifications/ws</code>). The server pushes each new notification and the new unread count to every open session of that user, so the bell badge and the list update <b>without refreshing the page</b>.</li>
+    <li>Notifications are created <b>from the activity log</b>: every recorded activity is checked, and the people it concerns are notified. Examples: a patient activates their account, starts a scan, or gets a new reading (the provider is notified); a scan result is saved, or someone enters the wrong password for an account (the patient is notified).</li>
+    <li>A <b>scheduled background task</b> runs every hour and sends scan reminders to patients who have not scanned for several days.</li>
+    <li>Users can view all or only unread notifications, mark each one read or unread, and mark all as read.</li>
+  </ul>
+  <h2>Screenshots (hosted system)</h2>
+  <div class="figs w2">
+    <figure><img src="img/rt-activated.jpg"><figcaption><b>Staff dashboard (left) and patient app (right) side by side.</b> When the patient finished the first-time password change, "Carlo Mendoza activated their account" popped up on the staff dashboard. Nothing was refreshed.</figcaption></figure>
+    <figure><img src="img/rt-new-reading.jpg"><figcaption><b>New reading.</b> When the scan was saved, the staff got "New reading for Carlo Mendoza", and the patient app showed "Your breath scan is complete", both live.</figcaption></figure>
+    </div>
+  <div class="figs mix">
+    <figure><img src="img/web-notif-panel.jpg"><figcaption><b>Staff notification panel.</b> "Live updates on", unread count, All / Unread filter, Mark read / Mark unread on each item, Mark all as read.</figcaption></figure>
+      <figure class="ph"><img src="img/mobile-notif.jpg"><figcaption><b>Patient notifications</b> (all read) with Mark unread.</figcaption></figure>
+      <figure class="ph"><img src="img/mobile-failed-alert.jpg"><figcaption><b>Security alert.</b> "Failed sign-in attempt" arrived live while the patient was signed in.</figcaption></figure>
+  </div>
+  <div class="avoid">
+  <h2>Source code (GitHub)</h2>
+  <table class="links">
+    <tr><td>WebSocket hub: pushes to every open session of a user</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/notifications.py#L42-L87">backend/notifications.py#L42-L87</a></td></tr>
+    <tr><td>Notifications created from activity log entries, by role</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/notifications.py#L145-L230">backend/notifications.py#L145-L230</a></td></tr>
+    <tr><td>Scheduled scan reminders (background task)</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/notifications.py#L234-L276">backend/notifications.py#L234-L276</a>, started in <a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/main.py#L41-L43">backend/main.py#L41-L43</a></td></tr>
+    <tr><td>API: list, unread count, mark read / unread / all, WebSocket endpoint</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_notifications.py#L25-L123">backend/routes_notifications.py#L25-L123</a></td></tr>
+    <tr><td>Web dashboard: live connection and unread badge</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/frontend-web/src/components/NotificationProvider.jsx">frontend-web/src/components/NotificationProvider.jsx</a>, <a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/frontend-web/src/components/NotificationBell.jsx">NotificationBell.jsx</a></td></tr>
+    <tr><td>Patient app: live connection and notification list</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/frontend-mobile/src/context/NotificationContext.js">frontend-mobile/src/context/NotificationContext.js</a></td></tr>
+    <tr><td>Notification database table</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/models.py#L177-L191">backend/models.py#L177-L191</a></td></tr>
+    <tr><td>Automated tests</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/tests/test_notifications.py">backend/tests/test_notifications.py</a></td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ───────────── 2. Email verification ───────────── -->
+<section class="section">
+  <h1><span class="num">2</span>Account registration and email verification</h1>
+  <h2>How it works</h2>
+  <ul>
+    <li>A medical staff member registers on the web dashboard. BreathDx emails a <b>verification link</b> to the registered address through the Brevo email service.</li>
+    <li>Signing in is <b>blocked until the email is verified</b> ("Please verify your email address before signing in"), with a button to resend the email (limited to once a minute).</li>
+    <li>The link <b>expires after 24 hours</b> and <b>works only once</b>. Only a hash of the token is stored, and expired, used or invalid links show a clear message.</li>
+  </ul>
+  <h2>Screenshots</h2>
+  <div class="figs w2">
+    <figure><img src="img/register.jpg"><figcaption><b>Registration form</b> on the hosted staff dashboard.</figcaption></figure>
+    <figure><img src="img/login-blocked.jpg"><figcaption><b>Sign-in blocked</b> until the email is verified, with "Resend verification email".</figcaption></figure>
+  </div>
+  <div class="figs p3">
+    <figure class="ph"><img src="img/email-verify.jpg"><figcaption><b>Real verification email</b> in Gmail: BreathDx logo, name and colors, "Verify my email" button.</figcaption></figure>
+    <figure class="ph"><img src="img/verified-page.jpg"><figcaption><b>After the link is opened:</b> "Email verified. You can now sign in."</figcaption></figure>
+    <div class="box" style="margin:0;align-self:start"><p><b>The email states:</b> "This link expires in 24 hours and can be used once," followed by numbered steps (click the button, see the confirmation page, sign in) and a plain link in case the button does not work.</p></div>
+  </div>
+  <div class="avoid">
+  <h2>Source code (GitHub)</h2>
+  <table class="links">
+    <tr><td>Register (creates the account unverified and emails the link)</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_auth.py#L40-L75">backend/routes_auth.py#L40-L75</a></td></tr>
+    <tr><td>Verify email and resend verification</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_auth.py#L76-L99">backend/routes_auth.py#L76-L99</a></td></tr>
+    <tr><td>Sign-in blocked while unverified</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_auth.py#L100-L117">backend/routes_auth.py#L100-L117</a></td></tr>
+    <tr><td>Tokens: 24-hour expiry, hashed, single use</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/account_security.py#L15-L24">account_security.py#L15-L24</a>, <a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/account_security.py#L66-L125">#L66-L125</a></td></tr>
+    <tr><td>Branded verification email template</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/email_templates.py#L106-L125">backend/email_templates.py#L106-L125</a></td></tr>
+    <tr><td>Email delivery (Brevo API or SMTP)</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/email_service.py">backend/email_service.py</a></td></tr>
+    <tr><td>Verification page (web)</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/frontend-web/src/pages/VerifyEmail.jsx">frontend-web/src/pages/VerifyEmail.jsx</a></td></tr>
+    <tr><td>Automated tests</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/tests/test_account_email.py">backend/tests/test_account_email.py</a></td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ───────────── 3. Admin-created accounts ───────────── -->
+<section class="section">
+  <h1><span class="num">3</span>Administrator-created accounts, temporary password and forced change</h1>
+  <h2>How it works</h2>
+  <ul>
+    <li>Medical staff (the administrator role) add a patient with <b>Add Patient</b>. BreathDx generates a <b>secure random 12-character temporary password</b> and <b>emails the credentials</b> to the patient using a branded template.</li>
+    <li>At first sign-in the patient must <b>create their own password</b>. Until they do, the server refuses every other action ("Password change required"); the account can only change the password, view its profile or sign out.</li>
+    <li>The temporary password <b>expires after 72 hours</b> and <b>stops working as soon as the new password is set</b>. A "Password changed" confirmation email is sent, and the provider gets a live "activated their account" notification.</li>
+  </ul>
+  <h2>Screenshots</h2>
+  <div class="figs w1">
+    <figure><img src="img/web-patient-created.jpg" style="max-height:58mm;object-fit:cover;object-position:top"><figcaption><b>Add Patient result</b> (screenshot from the user manual, demo data): temporary credentials were generated and emailed.</figcaption></figure>
+  </div>
+  <div class="figs p3">
+    <figure class="ph"><img src="img/email-temp.jpg"><figcaption><b>Real email to the patient</b> with the email address and temporary password (covered here), numbered steps and "expires in 72 hours and stops working once you set your new password".</figcaption></figure>
+    <figure class="ph"><img src="img/change-password.jpg"><figcaption><b>Forced password change</b> at first sign-in (temporary password, new password, confirm).</figcaption></figure>
+    <figure><img src="img/rt-activated.jpg"><figcaption><b>Account activated:</b> the provider is notified live when the patient finishes the change.</figcaption></figure>
+  </div>
+  <div class="avoid">
+  <h2>Source code (GitHub)</h2>
+  <table class="links">
+    <tr><td>Add Patient: generates the temporary password and emails it</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_patients.py#L16-L80">backend/routes_patients.py#L16-L80</a></td></tr>
+    <tr><td>Secure generator and 72-hour expiry</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/account_security.py#L45-L63">backend/account_security.py#L45-L63</a></td></tr>
+    <tr><td>Access blocked until the password is changed</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/auth.py#L48-L53">backend/auth.py#L48-L53</a></td></tr>
+    <tr><td>Expired temporary password refused at sign-in</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_auth.py#L121-L143">backend/routes_auth.py#L121-L143</a></td></tr>
+    <tr><td>Change password (ends the temporary password, sends confirmation)</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_auth.py#L146-L165">backend/routes_auth.py#L146-L165</a></td></tr>
+    <tr><td>Branded temporary-credentials email</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/email_templates.py#L126-L162">backend/email_templates.py#L126-L162</a></td></tr>
+    <tr><td>Patient app: first sign-in password screen</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/frontend-mobile/src/screens/ChangePasswordScreen.js">frontend-mobile/src/screens/ChangePasswordScreen.js</a></td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ───────────── 4. Forgot / reset ───────────── -->
+<section class="section">
+  <h1><span class="num">4</span>Forgot password and reset password</h1>
+  <h2>How it works</h2>
+  <ul>
+    <li>Staff and patients can choose <b>Forgot password?</b> and enter their registered email. The same message appears whether or not the email is registered, so nobody can use the form to check which emails have accounts.</li>
+    <li>A <b>secure reset link</b> is emailed. It <b>expires after 30 minutes</b> and <b>works only once</b>; reusing it shows "This reset link has already been used."</li>
+    <li>The new password must have at least 8 characters with a letter and a number. After the reset, a "Password changed" email is sent. No administrator is involved.</li>
+  </ul>
+  <h2>Screenshots (real emails and the hosted system)</h2>
+  <div class="figs p4">
+    <figure class="ph"><img src="img/forgot-sent.jpg"><figcaption><b>1. Request.</b> Success message: "…it expires in 30 minutes."</figcaption></figure>
+    <figure class="ph"><img src="img/email-reset.jpg"><figcaption><b>2. Real reset email</b> with "Reset my password" button.</figcaption></figure>
+    <figure class="ph"><img src="img/reset-done.jpg"><figcaption><b>3. New password saved:</b> "Password updated".</figcaption></figure>
+    <figure class="ph"><img src="img/reset-used.jpg"><figcaption><b>4. Same link used again:</b> error "This reset link has already been used."</figcaption></figure>
+  </div>
+  <div class="avoid">
+  <h2>Source code (GitHub)</h2>
+  <table class="links">
+    <tr><td>Forgot password: issues and emails the reset link</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_auth.py#L168-L184">backend/routes_auth.py#L168-L184</a></td></tr>
+    <tr><td>Reset password: validates and uses up the link, sets the new password</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_auth.py#L186-L208">backend/routes_auth.py#L186-L208</a></td></tr>
+    <tr><td>30-minute expiry; invalid / used / expired checks</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/account_security.py#L106-L125">backend/account_security.py#L106-L125</a></td></tr>
+    <tr><td>Branded reset and "password changed" emails</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/email_templates.py#L163-L198">backend/email_templates.py#L163-L198</a></td></tr>
+    <tr><td>Web pages: forgot and reset</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/frontend-web/src/pages/ForgotPassword.jsx">ForgotPassword.jsx</a>, <a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/frontend-web/src/pages/ResetPassword.jsx">ResetPassword.jsx</a></td></tr>
+    <tr><td>Patient app: forgot password screen</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/frontend-mobile/src/screens/ForgotPasswordScreen.js">frontend-mobile/src/screens/ForgotPasswordScreen.js</a></td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ───────────── 5. Activity logs ───────────── -->
+<section class="section">
+  <h1><span class="num">5</span>Activity logs and audit trail</h1>
+  <h2>How it works</h2>
+  <ul>
+    <li>Significant actions are <b>recorded automatically</b> for every role (medical staff, patient, device and system): registration, email verification, sign-in and sign-out (including failed attempts), password changes and resets, patient accounts created or deleted, new temporary passwords issued by staff, breath scans started and stopped, readings recorded, and scheduled reminders.</li>
+    <li>Each entry stores the <b>user name, user role, action, module, description, date and time, status</b> (Success / Failed) and IP address.</li>
+    <li>Only signed-in <b>medical staff</b> can open the logs, and each provider sees only their own activity and their patients'. The log is <b>append-only</b>: the application refuses to update or delete entries, and database triggers block it as well.</li>
+    <li><b>Search</b> (user, action or description) and <b>filters</b> (role, module, action, status, date range), with pagination.</li>
+    <li>Every new entry is passed to the notification system, which notifies the people concerned (Section 1).</li>
+  </ul>
+  <h2>Screenshots</h2>
+  <div class="figs w2">
+    <figure><img src="img/logs-list.jpg"><figcaption><b>Activity Logs</b> with columns Date and time · User · Role · Module · Action · Description · Status.</figcaption></figure>
+    <figure><img src="img/logs-failed.jpg"><figcaption><b>Filtered</b> by role Patient and status Failed: the failed sign-in attempt that also triggered the patient's security notification.</figcaption></figure>
+  </div>
+  <div class="avoid">
+  <h2>Source code (GitHub)</h2>
+  <table class="links">
+    <tr><td>record_activity(): writes the entry, then notifies listeners</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/audit.py#L48-L96">backend/audit.py#L48-L96</a></td></tr>
+    <tr><td>Append-only protection (application + database triggers)</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/audit.py#L99-L128">backend/audit.py#L99-L128</a></td></tr>
+    <tr><td>Activity log table (user, role, action, module, description, status, time)</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/models.py#L142-L158">backend/models.py#L142-L158</a></td></tr>
+    <tr><td>API: staff only, search, filters, pagination</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/routes_activity.py#L21-L80">backend/routes_activity.py#L21-L80</a></td></tr>
+    <tr><td>Logs linked to notifications</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/notifications.py#L145-L230">backend/notifications.py#L145-L230</a></td></tr>
+    <tr><td>Activity Logs page (web)</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/frontend-web/src/pages/medical/ActivityLogs.jsx">frontend-web/src/pages/medical/ActivityLogs.jsx</a></td></tr>
+    <tr><td>Automated tests</td><td><a href="https://github.com/ejieeboiii/BreathDx/blob/b6aa1b0aef8abc90f2696c64ceb133bc5cf9b84f/backend/tests/test_activity_logs.py">backend/tests/test_activity_logs.py</a></td></tr>
+  </table>
+  </div>
+</section>
+
+</body>
+</html>
